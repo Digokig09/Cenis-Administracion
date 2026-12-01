@@ -52,6 +52,8 @@
                 </div>
             </div>
             <div class="flex flex-wrap gap-2">
+                <button type="button" onclick="abrirModalPapelera()" class="btn-oscuro px-3 py-2 text-xs uppercase">🗑
+                    Papelera de Reciclaje</button>
                 <button onclick="logout()" class="btn-rosa px-3 py-2 text-xs uppercase">Cerrar Sesión</button>
             </div>
         </header>
@@ -81,6 +83,7 @@
                     <p class="text-slate-400 col-span-full m-0">Cargando evaluación de centros...</p>
                 </div>
             </div>
+
             <!-- Reportes Ejecutivos por Correo, Link de Descarga y Excel -->
             <div class="tarjeta-cenis" style="border-left-color: var(--ismerely-verde);">
                 <div class="flex flex-wrap justify-between items-center gap-2 mb-2">
@@ -209,8 +212,8 @@
             <!-- Carga Masiva Excel con botón estilizado -->
             <div class="tarjeta-cenis">
                 <h2 class="text-lg font-bold mb-1">Importar desde Excel (Machotes 2027)</h2>
-                <p class="text-xs text-slate-500 mb-4">Lee encabezados desde la fila 3 y agrega los registros al
-                    historial con fecha de servidor y usuario.</p>
+                <p class="text-xs text-slate-500 mb-4">Lee encabezados desde la fila 3, omite números de venta
+                    duplicados y agrega los registros al historial con fecha de servidor y usuario.</p>
                 <div class="grid grid-cols-1 md:grid-cols-3 gap-4 items-end">
                     <div>
                         <label class="block text-xs font-bold uppercase mb-1">Tipo de archivo</label>
@@ -223,8 +226,8 @@
                         <label class="block text-xs font-bold uppercase mb-1">Archivo .xlsx</label>
                         <input type="file" id="excelFile" accept=".xlsx, .xls" class="input-file-ismerely">
                     </div>
-                    <button onclick="procesarExcel()" class="btn-rosa py-2.5 px-4 text-xs uppercase">Subir e Integrar al
-                        Historial</button>
+                    <button id="btnSubirExcel" type="button" onclick="procesarExcel()"
+                        class="btn-rosa py-2.5 px-4 text-xs uppercase">Subir e Integrar al Historial</button>
                 </div>
                 <div id="excelStatus" class="mt-3 text-sm font-medium"></div>
             </div>
@@ -277,6 +280,7 @@
                 </div>
             </div>
         </div>
+
         <!-- DISPARADOR DISCRETO PARA HERRAMIENTA OCULTA -->
         <div class="pt-4 flex justify-center">
             <button type="button" onclick="togglePanelExportarExcel()"
@@ -366,6 +370,48 @@
         </div>
     </div>
 
+    <!-- MODAL PAPELERA DE RECICLAJE -->
+    <div id="modalPapelera" class="hidden fixed inset-0 bg-black/55 z-50 flex items-center justify-center p-4">
+        <div class="tarjeta-cenis max-w-5xl w-full max-h-[90vh] overflow-y-auto animar-entrada"
+            style="border-left-color: var(--ismerely-oscuro);">
+            <div class="flex flex-wrap justify-between items-center gap-2 border-b border-pink-100 pb-3 mb-4">
+                <div>
+                    <h3 class="text-lg font-bold m-0">Papelera de Reciclaje</h3>
+                    <p class="text-xs text-slate-500 m-0">Movimientos eliminados de la base operativa. Puedes
+                        restaurarlos a su tabla original.</p>
+                </div>
+                <div class="flex gap-2">
+                    <button type="button" onclick="cargarPapelera()"
+                        class="btn-verde px-3 py-1 text-xs">Actualizar</button>
+                    <button type="button" onclick="cerrarModalPapelera()" class="btn-oscuro px-3 py-1 text-xs">✕
+                        Cerrar</button>
+                </div>
+            </div>
+
+            <div class="overflow-x-auto">
+                <table class="tabla-ismerely text-xs">
+                    <thead>
+                        <tr>
+                            <th>Eliminado En</th>
+                            <th>Tabla</th>
+                            <th>Fecha Manual</th>
+                            <th>Núm. Venta</th>
+                            <th>Almacén</th>
+                            <th>Total</th>
+                            <th>Eliminado Por</th>
+                            <th class="text-right">Acciones</th>
+                        </tr>
+                    </thead>
+                    <tbody id="tablaPapeleraBody">
+                        <tr>
+                            <td colspan="8" class="text-center text-slate-400 py-4">Cargando papelera...</td>
+                        </tr>
+                    </tbody>
+                </table>
+            </div>
+        </div>
+    </div>
+
     <!-- MODAL PERSONALIZAR ENVÍO DE REPORTE -->
     <div id="modalEnvioReporte" class="hidden fixed inset-0 bg-black/55 z-50 flex items-center justify-center p-4">
         <div class="tarjeta-cenis max-w-lg w-full animar-entrada" style="border-left-color: #e6007e;">
@@ -424,6 +470,9 @@
         let registrosCargados = [];
         let registrosFiltrados = [];
         let indiceModalActual = 0;
+        let registrosPapelera = [];
+        let subiendoExcel = false;
+        let procesandoAccionAdmin = false;
 
         function esCorreoAdmin(email) {
             if (!email) return false;
@@ -990,6 +1039,7 @@
         document.getElementById('formConfirmarEnvioReporte').addEventListener('submit', async (e) => {
             e.preventDefault();
             const btn = document.getElementById('btnConfirmarEnvio');
+            if (btn.disabled) return;
             btn.disabled = true;
             btn.innerText = 'Generando y enviando...';
 
@@ -1102,7 +1152,7 @@
         });
 
         // ==========================================
-        // HISTORIAL, DETALLE Y CARGA MASIVA EXCEL
+        // HISTORIAL, PAPELERA, DETALLE Y CARGA MASIVA EXCEL
         // ==========================================
         async function cargarHistorial(tabla) {
             tablaActual = tabla;
@@ -1235,33 +1285,149 @@
         }
 
         async function editarRegistro(id, ventaActual, respActual) {
+            if (procesandoAccionAdmin) return;
             const nuevaVenta = prompt('Editar Núm. de Venta:', ventaActual);
             if (nuevaVenta === null) return;
             const nuevoResp = prompt('Editar Responsable:', respActual);
             if (nuevoResp === null) return;
 
-            const { error } = await supabaseClient.from(tablaActual)
-                .update({ num_venta: nuevaVenta, responsable: nuevoResp })
-                .eq('id', id);
+            procesandoAccionAdmin = true;
+            try {
+                const { error } = await supabaseClient.from(tablaActual)
+                    .update({ num_venta: nuevaVenta, responsable: nuevoResp })
+                    .eq('id', id);
 
-            if (error) alert('Error al actualizar: ' + error.message);
-            else cargarHistorial(tablaActual);
+                if (error) alert('Error al actualizar: ' + error.message);
+                else cargarHistorial(tablaActual);
+            } finally {
+                procesandoAccionAdmin = false;
+            }
         }
 
         async function eliminarRegistro(id) {
-            if (!confirm('¿Seguro que deseas eliminar este registro del historial?')) return;
-            const { error } = await supabaseClient.from(tablaActual).delete().eq('id', id);
-            if (error) alert(error.message);
-            else cargarHistorial(tablaActual);
+            if (procesandoAccionAdmin) return;
+            if (!confirm('¿Mover este registro a la papelera de reciclaje?')) return;
+
+            procesandoAccionAdmin = true;
+            try {
+                const registro = registrosCargados.find(r => String(r.id) === String(id));
+                if (registro) {
+                    const { error: errPapelera } = await supabaseClient.from('cenis_papelera').insert([{
+                        tabla_origen: tablaActual,
+                        registro_original_id: String(registro.id),
+                        num_venta: String(registro.num_venta || ''),
+                        centro_distribucion: String(registro.centro_distribucion || ''),
+                        fecha_manual: String(registro.fecha_registro_manual || registro.fecha || ''),
+                        total: Number(registro.total || 0),
+                        datos_json: registro,
+                        eliminado_por: correoAdminActual || 'Administrador'
+                    }]);
+                    if (errPapelera) {
+                        return alert('No se pudo mover a la papelera: ' + errPapelera.message);
+                    }
+                }
+
+                const { error } = await supabaseClient.from(tablaActual).delete().eq('id', id);
+                if (error) alert(error.message);
+                else {
+                    cargarHistorial(tablaActual);
+                    evaluarAvisosCinco();
+                    actualizarVistaPreviaReporte();
+                }
+            } finally {
+                procesandoAccionAdmin = false;
+            }
+        }
+
+        function abrirModalPapelera() {
+            document.getElementById('modalPapelera').classList.remove('hidden');
+            cargarPapelera();
+        }
+
+        function cerrarModalPapelera() {
+            document.getElementById('modalPapelera').classList.add('hidden');
+        }
+
+        async function cargarPapelera() {
+            const tbody = document.getElementById('tablaPapeleraBody');
+            tbody.innerHTML = `<tr><td colspan="8" class="text-center text-slate-400 py-4">Cargando papelera...</td></tr>`;
+
+            const { data, error } = await supabaseClient
+                .from('cenis_papelera')
+                .select('*')
+                .order('eliminado_en', { ascending: false })
+                .limit(200);
+
+            if (error) {
+                tbody.innerHTML = `<tr><td colspan="8" class="text-center text-rose-600 py-4">Error al cargar papelera: ${error.message}</td></tr>`;
+                return;
+            }
+
+            registrosPapelera = data || [];
+            if (!registrosPapelera.length) {
+                tbody.innerHTML = `<tr><td colspan="8" class="text-center text-slate-400 py-4">La papelera está vacía.</td></tr>`;
+                return;
+            }
+
+            tbody.innerHTML = registrosPapelera.map((item, idx) => {
+                const elimFecha = item.eliminado_en ? new Date(item.eliminado_en).toLocaleString('es-MX') : '-';
+                const etiquetaTabla = item.tabla_origen === 'cenis_cancelaciones' ? 'Cancelaciones' : 'Cambios Pago';
+                return `
+                    <tr>
+                        <td class="text-slate-500">${elimFecha}</td>
+                        <td class="font-bold">${etiquetaTabla}</td>
+                        <td>${item.fecha_manual || '-'}</td>
+                        <td class="font-bold">${item.num_venta || '-'}</td>
+                        <td>${item.centro_distribucion || '-'}</td>
+                        <td><span class="badge-monto">$${Number(item.total || 0).toFixed(2)}</span></td>
+                        <td>${item.eliminado_por || '-'}</td>
+                        <td class="text-right whitespace-nowrap">
+                            <button type="button" onclick="restaurarDesdePapelera(${idx})" class="text-emerald-700 font-bold hover:underline">Restaurar</button>
+                        </td>
+                    </tr>
+                `;
+            }).join('');
+        }
+
+        async function restaurarDesdePapelera(idx) {
+            if (procesandoAccionAdmin) return;
+            const item = registrosPapelera[idx];
+            if (!item || !item.datos_json) return;
+            if (!confirm(`¿Restaurar el movimiento #${item.num_venta || ''} a su tabla original?`)) return;
+
+            procesandoAccionAdmin = true;
+            try {
+                const payload = { ...item.datos_json };
+                delete payload.id;
+
+                const { error: insErr } = await supabaseClient.from(item.tabla_origen).insert([payload]);
+                if (insErr) {
+                    return alert('No se pudo restaurar: ' + insErr.message);
+                }
+
+                await supabaseClient.from('cenis_papelera').delete().eq('id', item.id);
+                await cargarPapelera();
+                if (item.tabla_origen === tablaActual) {
+                    await cargarHistorial(tablaActual);
+                }
+                evaluarAvisosCinco();
+                actualizarVistaPreviaReporte();
+            } finally {
+                procesandoAccionAdmin = false;
+            }
         }
 
         function detectarUbicacion(centro) {
+            if (typeof resolverAlmacenCenis === 'function') {
+                const res = resolverAlmacenCenis(centro);
+                return { tipo_almacen: res.tipo_almacen, pais: res.pais, nombre: res.nombre };
+            }
             const limpio = (centro || '').trim().toUpperCase();
             const nac = CATALOGOS.almacenes.Nacional.find(a => a.nombre.toUpperCase() === limpio);
-            if (nac) return { tipo_almacen: 'Nacional', pais: nac.pais };
+            if (nac) return { tipo_almacen: 'Nacional', pais: nac.pais, nombre: nac.nombre };
             const ext = CATALOGOS.almacenes.Extranjero.find(a => a.nombre.toUpperCase() === limpio);
-            if (ext) return { tipo_almacen: 'Extranjero', pais: ext.pais };
-            return { tipo_almacen: 'Nacional', pais: 'México' };
+            if (ext) return { tipo_almacen: 'Extranjero', pais: ext.pais, nombre: ext.nombre };
+            return { tipo_almacen: 'Nacional', pais: 'México', nombre: centro };
         }
 
         function excelDateToISO(val) {
@@ -1274,75 +1440,129 @@
         }
 
         async function procesarExcel() {
+            if (subiendoExcel) return;
+
             const fileInput = document.getElementById('excelFile');
             const tipoTabla = document.getElementById('excelTipoTabla').value;
             const status = document.getElementById('excelStatus');
+            const btnSubir = document.getElementById('btnSubirExcel');
+            const textoBtnOriginal = btnSubir ? btnSubir.innerText : 'Subir e Integrar al Historial';
 
             if (!fileInput.files.length) return alert('Selecciona un archivo Excel primero.');
-            const file = fileInput.files[0];
-            const data = await file.arrayBuffer();
-            const workbook = XLSX.read(data);
-            const sheet = workbook.Sheets[workbook.SheetNames[0]];
 
-            const rows = XLSX.utils.sheet_to_json(sheet, { range: 2 });
-            if (!rows.length) return alert('No se encontraron filas de datos debajo de los encabezados.');
+            subiendoExcel = true;
+            if (btnSubir) {
+                btnSubir.disabled = true;
+                btnSubir.innerText = 'Importando...';
+            }
+            status.innerHTML = `<span class="text-[#e6007e]">Leyendo archivo y verificando duplicados...</span>`;
 
-            const ahoraIso = new Date().toISOString();
+            try {
+                const file = fileInput.files[0];
+                const data = await file.arrayBuffer();
+                const workbook = XLSX.read(data);
+                const sheet = workbook.Sheets[workbook.SheetNames[0]];
 
-            const registros = rows.filter(r => r['Núm de venta'] || r['Fecha']).map(r => {
-                const ubic = detectarUbicacion(r['Centro de distribución']);
-                const fechaManual = excelDateToISO(r['Fecha']);
-                const base = {
-                    fecha: fechaManual,
-                    fecha_registro_manual: fechaManual,
-                    fecha_registro_servidor: ahoraIso,
-                    registrado_por: correoAdminActual || 'Importación Excel',
-                    usuario_mostrador: String(r['Usuario de mostrador'] || ''),
-                    num_venta: String(r['Núm de venta'] || ''),
-                    id_embajador: String(r['ID de embajador'] || ''),
-                    nombre_embajador: String(r['Nombre del embajador'] || ''),
-                    tipo_almacen: ubic.tipo_almacen,
-                    pais: ubic.pais,
-                    centro_distribucion: String(r['Centro de distribución'] || ''),
-                    responsable: String(r['Responsable'] || 'ALEJANDRINA MEZA')
-                };
-
-                if (tipoTabla === 'cenis_cancelaciones') {
-                    return {
-                        ...base,
-                        forma_pago_1: r['Forma de pago 1'] || null,
-                        monto_1: parseFloat(r['Monto 1']) || 0,
-                        forma_pago_2: r['Forma de pago 2'] || null,
-                        monto_2: parseFloat(r['Monto 2']) || 0,
-                        motivo_cancelacion: String(r['Motivo de la cancelación'] || 'ERROR DE SISTEMA'),
-                        sustitucion: String(r['Sustitución'] || '')
-                    };
-                } else {
-                    return {
-                        ...base,
-                        forma_pago_corr_1: r['Forma de pago 1\n(corregido)'] || r['Forma de pago 1 (corregido)'] || null,
-                        monto_corr_1: parseFloat(r['Monto corregido 1']) || 0,
-                        forma_pago_corr_2: r['Forma de pago 2\n(corregido)'] || r['Forma de pago 2 (corregido)'] || null,
-                        monto_corr_2: parseFloat(r['Monto corregido 2']) || 0,
-                        forma_pago_corr_3: r['Forma de pago 3\n(corregido)'] || r['Forma de pago 3 (corregido)'] || null,
-                        monto_corr_3: parseFloat(r['Monto corregido 3']) || 0,
-                        forma_pago_ant_1: r['Forma de pago 1\n(anterior)'] || r['Forma de pago 1 (anterior)'] || null,
-                        monto_ant_1: parseFloat(r['Monto anterior 1']) || 0,
-                        forma_pago_ant_2: r['Forma de pago 2\n(anterior)'] || r['Forma de pago 2 (anterior)'] || null,
-                        monto_ant_2: parseFloat(r['Monto anterior 2']) || 0,
-                        forma_pago_ant_3: r['Forma de pago 3\n(anterior)'] || r['Forma de pago 3 (anterior)'] || null,
-                        monto_ant_3: parseFloat(r['Monto anterior 3']) || 0,
-                        descripcion_nota: String(r['Descripción de la nota'] || '')
-                    };
+                const rows = XLSX.utils.sheet_to_json(sheet, { range: 2 });
+                if (!rows.length) {
+                    alert('No se encontraron filas de datos debajo de los encabezados.');
+                    status.innerHTML = '';
+                    return;
                 }
-            });
 
-            const { error } = await supabaseClient.from(tipoTabla).insert(registros);
-            if (error) {
-                status.innerHTML = `<span class="text-rose-600">Error al importar: ${error.message}</span>`;
-            } else {
-                status.innerHTML = `<span class="text-emerald-700">¡Éxito! Se agregaron ${registros.length} registros al historial.</span>`;
+                const { data: existentes } = await supabaseClient.from(tipoTabla).select('num_venta');
+                const ventasExistentes = new Set(
+                    (existentes || []).map(x => String(x.num_venta || '').trim()).filter(Boolean)
+                );
+                const ventasEnLote = new Set();
+
+                const ahoraIso = new Date().toISOString();
+                let omitidosDuplicados = 0;
+
+                const registros = [];
+                for (const r of rows) {
+                    if (!(r['Núm de venta'] || r['Fecha'])) continue;
+
+                    const numVentaLimpio = String(r['Núm de venta'] || '').trim();
+                    if (numVentaLimpio && (ventasExistentes.has(numVentaLimpio) || ventasEnLote.has(numVentaLimpio))) {
+                        omitidosDuplicados++;
+                        continue;
+                    }
+                    if (numVentaLimpio) ventasEnLote.add(numVentaLimpio);
+
+                    const ubic = detectarUbicacion(r['Centro de distribución']);
+                    const fechaManual = excelDateToISO(r['Fecha']);
+                    const base = {
+                        fecha: fechaManual,
+                        fecha_registro_manual: fechaManual,
+                        fecha_registro_servidor: ahoraIso,
+                        registrado_por: correoAdminActual || 'Importación Excel',
+                        usuario_mostrador: String(r['Usuario de mostrador'] || ''),
+                        num_venta: numVentaLimpio,
+                        id_embajador: String(r['ID de embajador'] || ''),
+                        nombre_embajador: String(r['Nombre del embajador'] || ''),
+                        tipo_almacen: ubic.tipo_almacen,
+                        pais: ubic.pais,
+                        centro_distribucion: ubic.nombre || String(r['Centro de distribución'] || ''),
+                        responsable: String(r['Responsable'] || 'ALEJANDRINA MEZA')
+                    };
+
+                    if (tipoTabla === 'cenis_cancelaciones') {
+                        registros.push({
+                            ...base,
+                            forma_pago_1: r['Forma de pago 1'] || null,
+                            monto_1: parseFloat(r['Monto 1']) || 0,
+                            forma_pago_2: r['Forma de pago 2'] || null,
+                            monto_2: parseFloat(r['Monto 2']) || 0,
+                            motivo_cancelacion: String(r['Motivo de la cancelación'] || 'ERROR DE SISTEMA'),
+                            sustitucion: String(r['Sustitución'] || '')
+                        });
+                    } else {
+                        registros.push({
+                            ...base,
+                            forma_pago_corr_1: r['Forma de pago 1\n(corregido)'] || r['Forma de pago 1 (corregido)'] || null,
+                            monto_corr_1: parseFloat(r['Monto corregido 1']) || 0,
+                            forma_pago_corr_2: r['Forma de pago 2\n(corregido)'] || r['Forma de pago 2 (corregido)'] || null,
+                            monto_corr_2: parseFloat(r['Monto corregido 2']) || 0,
+                            forma_pago_corr_3: r['Forma de pago 3\n(corregido)'] || r['Forma de pago 3 (corregido)'] || null,
+                            monto_corr_3: parseFloat(r['Monto corregido 3']) || 0,
+                            forma_pago_ant_1: r['Forma de pago 1\n(anterior)'] || r['Forma de pago 1 (anterior)'] || null,
+                            monto_ant_1: parseFloat(r['Monto anterior 1']) || 0,
+                            forma_pago_ant_2: r['Forma de pago 2\n(anterior)'] || r['Forma de pago 2 (anterior)'] || null,
+                            monto_ant_2: parseFloat(r['Monto anterior 2']) || 0,
+                            forma_pago_ant_3: r['Forma de pago 3\n(anterior)'] || r['Forma de pago 3 (anterior)'] || null,
+                            monto_ant_3: parseFloat(r['Monto anterior 3']) || 0,
+                            descripcion_nota: String(r['Descripción de la nota'] || '')
+                        });
+                    }
+                }
+
+                if (!registros.length) {
+                    status.innerHTML = `<span class="text-amber-700">No hay registros nuevos para importar (${omitidosDuplicados} duplicados omitidos).</span>`;
+                    return;
+                }
+
+                const tamanoLote = 150;
+                for (let i = 0; i < registros.length; i += tamanoLote) {
+                    const lote = registros.slice(i, i + tamanoLote);
+                    const { error } = await supabaseClient.from(tipoTabla).insert(lote);
+                    if (error) {
+                        status.innerHTML = `<span class="text-rose-600">Error al importar: ${error.message}</span>`;
+                        return;
+                    }
+                }
+
+                status.innerHTML = `<span class="text-emerald-700">¡Éxito! Se agregaron ${registros.length} registros al historial (${omitidosDuplicados} duplicados omitidos).</span>`;
+                fileInput.value = '';
                 cargarHistorial(tipoTabla);
+                evaluarAvisosCinco();
+                actualizarVistaPreviaReporte();
+            } finally {
+                subiendoExcel = false;
+                if (btnSubir) {
+                    btnSubir.disabled = false;
+                    btnSubir.innerText = textoBtnOriginal;
+                }
             }
         }
 
@@ -1570,6 +1790,538 @@
             estadoEl.className = 'text-xs font-semibold text-emerald-700';
             estadoEl.innerText = `Exportados ${filas.length} registros a ${nombreArchivo} ✓`;
         }
+    </script>
+</body>
+
+</html>
+```[cite: 46]
+
+---
+
+### 2. `entrada_datos_4.html` (Candado contra doble clic al guardar)
+* Se agregaron `guardandoRegistro` y el bloqueo/deshabilitado inmediato del botón `submit` dentro de `handleInsert`, de
+modo que aunque alguien haga doble clic o presione Enter dos veces, solo se envía un registro a la vez.
+
+```html
+<!DOCTYPE html>
+<html lang="es">
+
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Captura de Incidencias - CENIS | Ismerely</title>
+    <script src="https://cdn.tailwindcss.com"></script>
+    <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
+    <link rel="stylesheet" href="estilos_cenis.css">
+</head>
+
+<body class="animar-entrada">
+    <!-- LOGIN OBLIGATORIO PARA TRABAJADORES -->
+    <div id="workerLoginView" class="flex items-center justify-center min-h-screen p-4">
+        <div class="tarjeta-cenis max-w-md w-full">
+            <div class="flex items-center gap-3 mb-4">
+                <img src="logo_ismerely.png" alt="Ismerely" class="logo-ismerely">
+                <div>
+                    <h2 class="text-xl font-bold m-0">Acceso de Operador</h2>
+                    <p class="text-xs text-slate-500 m-0">Inicia sesión con tu usuario para subir información</p>
+                </div>
+            </div>
+            <form id="workerLoginForm" class="space-y-4">
+                <div>
+                    <label class="block text-sm font-semibold">Correo de usuario</label>
+                    <input type="email" id="workerEmail" required
+                        class="w-full border-2 border-pink-100 focus:border-[#e6007e] rounded-lg p-2.5 mt-1 outline-none">
+                </div>
+                <div>
+                    <label class="block text-sm font-semibold">Contraseña</label>
+                    <input type="password" id="workerPass" required
+                        class="w-full border-2 border-pink-100 focus:border-[#e6007e] rounded-lg p-2.5 mt-1 outline-none">
+                </div>
+                <button type="submit" class="btn-rosa w-full py-2.5 text-sm uppercase">Iniciar Sesión</button>
+            </form>
+        </div>
+    </div>
+
+    <!-- VISTA DE CAPTURA (SOLO CON SESIÓN INICIADA) -->
+    <div id="workerAppView" class="hidden">
+        <header class="header-cenis">
+            <div class="brand-box">
+                <img src="logo_ismerely.png" alt="Ismerely Mi Estilo de Vida" class="logo-ismerely">
+                <div>
+                    <h1 class="text-xl md:text-2xl font-bold tracking-wide m-0">Administración de CENIS</h1>
+                    <p class="text-xs text-pink-100 m-0">Registro operativo de Cancelaciones y Cambios de Forma de Pago
+                    </p>
+                </div>
+            </div>
+            <div class="flex items-center gap-3 text-xs">
+                <span id="badgeUsuario" class="bg-white/15 px-3 py-1.5 rounded-full font-semibold">Usuario: -</span>
+                <button type="button" onclick="cerrarSesionTrabajador()" class="btn-verde px-3 py-1.5 uppercase">Cerrar
+                    Sesión</button>
+            </div>
+        </header>
+
+        <div class="max-w-5xl mx-auto px-4 space-y-6">
+            <!-- Paso 1: Ubicación y Límite -->
+            <div class="tarjeta-cenis">
+                <div class="grid grid-cols-1 md:grid-cols-3 gap-4">
+                    <div>
+                        <label class="block text-xs font-bold uppercase mb-1">1. Tipo de Almacén</label>
+                        <select id="tipoAlmacen">
+                            <option value="">Selecciona tipo...</option>
+                            <option value="Nacional">Nacional</option>
+                            <option value="Extranjero">Extranjero</option>
+                        </select>
+                    </div>
+                    <div>
+                        <label class="block text-xs font-bold uppercase mb-1">2. Centro de Distribución</label>
+                        <select id="centroDist" disabled>
+                            <option value="">Primero elige tipo...</option>
+                        </select>
+                    </div>
+                    <div>
+                        <label class="block text-xs font-bold uppercase mb-1">País Detectado</label>
+                        <input type="text" id="paisInput" readonly
+                            class="w-full border-2 border-slate-100 rounded-lg p-2 bg-slate-100 text-slate-600 font-semibold"
+                            placeholder="-">
+                    </div>
+                </div>
+                <div id="infoLimiteAlmacen"
+                    class="mt-3 text-xs font-semibold text-[#2b1926] bg-[#fff5fa] border border-pink-200 px-3 py-2 rounded-lg hidden">
+                </div>
+            </div>
+
+            <!-- Tabs y Formularios -->
+            <div class="tarjeta-cenis" style="border-left-color: var(--ismerely-verde);">
+                <div class="flex gap-3 mb-6 border-b pb-2">
+                    <button type="button" onclick="switchTab('cancelaciones')" id="tab-cancelaciones"
+                        class="px-4 py-2 font-bold border-b-4 border-[#e6007e] text-[#2b1926] transition">
+                        Formato de Cancelaciones
+                    </button>
+                    <button type="button" onclick="switchTab('cambios')" id="tab-cambios"
+                        class="px-4 py-2 font-semibold text-slate-400 hover:text-[#2b1926] transition">
+                        Cambios de Forma de Pago
+                    </button>
+                </div>
+
+                <!-- ALERTA DE VENTA DUPLICADA -->
+                <div id="alertaVentaDuplicada"
+                    class="hidden mb-4 p-3.5 rounded-xl border-2 border-rose-500 bg-rose-50 text-rose-800 text-xs font-bold">
+                </div>
+
+                <!-- FORMULARIO 1: CANCELACIONES -->
+                <form id="formCancelaciones" class="space-y-4">
+                    <div class="grid grid-cols-1 md:grid-cols-3 gap-4">
+                        <div>
+                            <label class="block text-sm font-semibold">Fecha manual del registro</label>
+                            <input type="date" name="fecha_registro_manual" required
+                                class="w-full border-2 border-pink-100 focus:border-[#e6007e] rounded-lg p-2 outline-none">
+                        </div>
+                        <div>
+                            <label class="block text-sm font-semibold">Usuario de mostrador</label>
+                            <input type="text" name="usuario_mostrador" required
+                                class="w-full border-2 border-pink-100 focus:border-[#e6007e] rounded-lg p-2 outline-none">
+                        </div>
+                        <div>
+                            <label class="block text-sm font-semibold">Núm. de venta</label>
+                            <input type="text" name="num_venta" required
+                                class="w-full border-2 border-pink-100 focus:border-[#e6007e] rounded-lg p-2 outline-none">
+                        </div>
+                        <div>
+                            <label class="block text-sm font-semibold">ID de embajador</label>
+                            <input type="text" name="id_embajador"
+                                class="w-full border-2 border-pink-100 focus:border-[#e6007e] rounded-lg p-2 outline-none">
+                        </div>
+                        <div class="md:col-span-2">
+                            <label class="block text-sm font-semibold">Nombre del embajador</label>
+                            <input type="text" name="nombre_embajador"
+                                class="w-full border-2 border-pink-100 focus:border-[#e6007e] rounded-lg p-2 outline-none">
+                        </div>
+                    </div>
+
+                    <div
+                        class="grid grid-cols-1 md:grid-cols-5 gap-4 bg-[#fdf9fb] p-4 rounded-xl border border-pink-100">
+                        <div>
+                            <label class="block text-xs font-bold">Forma de pago 1</label>
+                            <select name="forma_pago_1" class="select-pago"></select>
+                        </div>
+                        <div>
+                            <label class="block text-xs font-bold">Monto 1</label>
+                            <input type="number" step="0.01" name="monto_1" value="0" oninput="calcTotalCancel()"
+                                class="w-full border rounded-lg p-2 bg-white">
+                        </div>
+                        <div>
+                            <label class="block text-xs font-bold">Forma de pago 2</label>
+                            <select name="forma_pago_2" class="select-pago"></select>
+                        </div>
+                        <div>
+                            <label class="block text-xs font-bold">Monto 2</label>
+                            <input type="number" step="0.01" name="monto_2" value="0" oninput="calcTotalCancel()"
+                                class="w-full border rounded-lg p-2 bg-white">
+                        </div>
+                        <div>
+                            <label class="block text-xs font-bold text-[#2b1926]">Total Calculado</label>
+                            <input type="text" id="totalCancel" readonly value="$0.00"
+                                class="w-full border rounded-lg p-2 bg-white font-black text-[#e6007e]">
+                        </div>
+                    </div>
+
+                    <div class="grid grid-cols-1 md:grid-cols-3 gap-4">
+                        <div>
+                            <label class="block text-sm font-semibold">Motivo de la cancelación</label>
+                            <select name="motivo_cancelacion" id="selectMotivo" required></select>
+                        </div>
+                        <div>
+                            <label class="block text-sm font-semibold">Sustitución</label>
+                            <input type="text" name="sustitucion"
+                                class="w-full border-2 border-pink-100 rounded-lg p-2 outline-none">
+                        </div>
+                        <div>
+                            <label class="block text-sm font-semibold">Responsable</label>
+                            <select name="responsable" class="select-responsable" required></select>
+                        </div>
+                    </div>
+
+                    <button type="submit" class="btn-rosa px-6 py-3 text-sm uppercase tracking-wider">Guardar
+                        Cancelación</button>
+                </form>
+
+                <!-- FORMULARIO 2: CAMBIOS DE FORMA DE PAGO -->
+                <form id="formCambios" class="space-y-4 hidden">
+                    <div class="grid grid-cols-1 md:grid-cols-3 gap-4">
+                        <div>
+                            <label class="block text-sm font-semibold">Fecha manual del registro</label>
+                            <input type="date" name="fecha_registro_manual" required
+                                class="w-full border-2 border-pink-100 rounded-lg p-2">
+                        </div>
+                        <div>
+                            <label class="block text-sm font-semibold">Usuario de mostrador</label>
+                            <input type="text" name="usuario_mostrador" required
+                                class="w-full border-2 border-pink-100 rounded-lg p-2">
+                        </div>
+                        <div>
+                            <label class="block text-sm font-semibold">Núm. de venta</label>
+                            <input type="text" name="num_venta" required
+                                class="w-full border-2 border-pink-100 rounded-lg p-2">
+                        </div>
+                        <div>
+                            <label class="block text-sm font-semibold">ID de embajador</label>
+                            <input type="text" name="id_embajador"
+                                class="w-full border-2 border-pink-100 rounded-lg p-2">
+                        </div>
+                        <div class="md:col-span-2">
+                            <label class="block text-sm font-semibold">Nombre del embajador</label>
+                            <input type="text" name="nombre_embajador"
+                                class="w-full border-2 border-pink-100 rounded-lg p-2">
+                        </div>
+                    </div>
+
+                    <div class="bg-[#fdf9fb] border border-[#8cc63f] p-4 rounded-xl">
+                        <h3 class="text-sm font-bold text-[#2b1926] mb-2">Formas de Pago (CORREGIDO)</h3>
+                        <div class="grid grid-cols-2 md:grid-cols-6 gap-3">
+                            <select name="forma_pago_corr_1" class="select-pago"></select>
+                            <input type="number" step="0.01" name="monto_corr_1" placeholder="Monto 1" value="0"
+                                oninput="calcTotalCambio()" class="border rounded-lg p-2 bg-white text-sm">
+                            <select name="forma_pago_corr_2" class="select-pago"></select>
+                            <input type="number" step="0.01" name="monto_corr_2" placeholder="Monto 2" value="0"
+                                oninput="calcTotalCambio()" class="border rounded-lg p-2 bg-white text-sm">
+                            <select name="forma_pago_corr_3" class="select-pago"></select>
+                            <input type="number" step="0.01" name="monto_corr_3" placeholder="Monto 3" value="0"
+                                oninput="calcTotalCambio()" class="border rounded-lg p-2 bg-white text-sm">
+                        </div>
+                    </div>
+
+                    <div class="bg-amber-50/70 border border-amber-200 p-4 rounded-xl">
+                        <h3 class="text-sm font-bold text-amber-900 mb-2">Formas de Pago (ANTERIOR)</h3>
+                        <div class="grid grid-cols-2 md:grid-cols-6 gap-3">
+                            <select name="forma_pago_ant_1" class="select-pago"></select>
+                            <input type="number" step="0.01" name="monto_ant_1" placeholder="Monto 1" value="0"
+                                class="border rounded-lg p-2 bg-white text-sm">
+                            <select name="forma_pago_ant_2" class="select-pago"></select>
+                            <input type="number" step="0.01" name="monto_ant_2" placeholder="Monto 2" value="0"
+                                class="border rounded-lg p-2 bg-white text-sm">
+                            <select name="forma_pago_ant_3" class="select-pago"></select>
+                            <input type="number" step="0.01" name="monto_ant_3" placeholder="Monto 3" value="0"
+                                class="border rounded-lg p-2 bg-white text-sm">
+                        </div>
+                    </div>
+
+                    <div class="grid grid-cols-1 md:grid-cols-4 gap-4">
+                        <div>
+                            <label class="block text-sm font-semibold text-[#2b1926]">Total Corregido</label>
+                            <input type="text" id="totalCambio" readonly value="$0.00"
+                                class="w-full border rounded-lg p-2 bg-[#fdf9fb] font-black text-[#e6007e]">
+                        </div>
+                        <div class="md:col-span-2">
+                            <label class="block text-sm font-semibold">Descripción de la nota</label>
+                            <input type="text" name="descripcion_nota"
+                                class="w-full border-2 border-pink-100 rounded-lg p-2">
+                        </div>
+                        <div>
+                            <label class="block text-sm font-semibold">Responsable</label>
+                            <select name="responsable" class="select-responsable" required></select>
+                        </div>
+                    </div>
+
+                    <button type="submit" class="btn-verde px-6 py-3 text-sm uppercase tracking-wider">Guardar Cambio de
+                        Pago</button>
+                </form>
+            </div>
+        </div>
+    </div>
+
+    <script src="config.js"></script>
+    <script>
+        let usuarioActual = null;
+        let guardandoRegistro = false;
+
+        function mostrarAppTrabajador(email) {
+            usuarioActual = email;
+            document.getElementById('badgeUsuario').innerText = 'Usuario: ' + email;
+            document.getElementById('workerLoginView').classList.add('hidden');
+            document.getElementById('workerAppView').classList.remove('hidden');
+        }
+
+        supabaseClient.auth.getSession().then(({ data: { session } }) => {
+            if (session?.user?.email) {
+                mostrarAppTrabajador(session.user.email);
+            }
+        });
+
+        document.getElementById('workerLoginForm').addEventListener('submit', async (e) => {
+            e.preventDefault();
+            const email = document.getElementById('workerEmail').value.trim();
+            const password = document.getElementById('workerPass').value;
+            const { data, error } = await supabaseClient.auth.signInWithPassword({ email, password });
+            if (error) {
+                alert('No se pudo iniciar sesión: ' + error.message);
+            } else {
+                mostrarAppTrabajador(data.user.email);
+            }
+        });
+
+        async function cerrarSesionTrabajador() {
+            await supabaseClient.auth.signOut();
+            location.reload();
+        }
+
+        function poblarFormasPago(listaOpciones) {
+            const opciones = (Array.isArray(listaOpciones) && listaOpciones.length > 0)
+                ? listaOpciones
+                : CATALOGOS.formasPagoDefault;
+            document.querySelectorAll('.select-pago').forEach(sel => {
+                const actual = sel.value;
+                sel.innerHTML = '<option value="">-- Ninguno --</option>' +
+                    opciones.map(p => `<option value="${p}">${p}</option>`).join('');
+                if (opciones.includes(actual)) sel.value = actual;
+            });
+        }
+
+        poblarFormasPago(CATALOGOS.formasPagoDefault);
+        document.getElementById('selectMotivo').innerHTML = CATALOGOS.motivosCancelacion.map(m => `<option value="${m}">${m}</option>`).join('');
+        document.querySelectorAll('.select-responsable').forEach(sel => {
+            sel.innerHTML = CATALOGOS.responsables.map(r => `<option value="${r}">${r}</option>`).join('');
+        });
+
+        const tipoSel = document.getElementById('tipoAlmacen');
+        const centroSel = document.getElementById('centroDist');
+        const paisInput = document.getElementById('paisInput');
+        const infoLimite = document.getElementById('infoLimiteAlmacen');
+
+        tipoSel.addEventListener('change', () => {
+            const lista = (CATALOGOS.almacenes[tipoSel.value] || []).filter(a => a.nombre);
+            centroSel.disabled = lista.length === 0;
+            centroSel.innerHTML = '<option value="">Selecciona almacén...</option>' +
+                lista.map((a, idx) => `<option value="${a.nombre}" data-pais="${a.pais}" data-idx="${idx}">${a.nombre}</option>`).join('');
+            paisInput.value = '';
+            infoLimite.classList.add('hidden');
+            poblarFormasPago(CATALOGOS.formasPagoDefault);
+        });
+
+        centroSel.addEventListener('change', async () => {
+            const opt = centroSel.options[centroSel.selectedIndex];
+            if (!opt || !opt.value) {
+                paisInput.value = '';
+                infoLimite.classList.add('hidden');
+                poblarFormasPago(CATALOGOS.formasPagoDefault);
+                return;
+            }
+            const objAlmacen = (CATALOGOS.almacenes[tipoSel.value] || []).find(a => a.nombre === opt.value);
+            paisInput.value = objAlmacen?.pais || opt.dataset.pais || '';
+            poblarFormasPago(objAlmacen?.formasPago);
+
+            if (objAlmacen && objAlmacen.limiteCancelaciones > 0) {
+                const mesActual = new Date().toISOString().slice(0, 7) + '-01';
+                const { count } = await supabaseClient
+                    .from('cenis_cancelaciones')
+                    .select('*', { count: 'exact', head: true })
+                    .eq('centro_distribucion', objAlmacen.nombre)
+                    .gte('fecha_registro_manual', mesActual);
+                const usados = count || 0;
+                infoLimite.classList.remove('hidden');
+                infoLimite.innerText = `Límite mensual de cancelaciones para ${objAlmacen.nombre}: ${usados} / ${objAlmacen.limiteCancelaciones}`;
+            } else {
+                infoLimite.classList.add('hidden');
+            }
+        });
+
+        function switchTab(tab) {
+            const isCancel = tab === 'cancelaciones';
+            document.getElementById('formCancelaciones').classList.toggle('hidden', !isCancel);
+            document.getElementById('formCambios').classList.toggle('hidden', isCancel);
+            document.getElementById('tab-cancelaciones').className = isCancel
+                ? 'px-4 py-2 font-bold border-b-4 border-[#e6007e] text-[#2b1926] transition'
+                : 'px-4 py-2 font-semibold text-slate-400 hover:text-[#2b1926] transition';
+            document.getElementById('tab-cambios').className = !isCancel
+                ? 'px-4 py-2 font-bold border-b-4 border-[#8cc63f] text-[#2b1926] transition'
+                : 'px-4 py-2 font-semibold text-slate-400 hover:text-[#2b1926] transition';
+            ocultarAlertaDuplicado();
+        }
+
+        function calcTotalCancel() {
+            const f = document.getElementById('formCancelaciones');
+            const tot = (parseFloat(f.monto_1.value) || 0) + (parseFloat(f.monto_2.value) || 0);
+            document.getElementById('totalCancel').value = '$' + tot.toFixed(2);
+        }
+
+        function calcTotalCambio() {
+            const f = document.getElementById('formCambios');
+            const tot = (parseFloat(f.monto_corr_1.value) || 0) + (parseFloat(f.monto_corr_2.value) || 0) + (parseFloat(f.monto_corr_3.value) || 0);
+            document.getElementById('totalCambio').value = '$' + tot.toFixed(2);
+        }
+
+        function mostrarAlertaDuplicado(mensaje) {
+            const box = document.getElementById('alertaVentaDuplicada');
+            box.innerText = mensaje;
+            box.classList.remove('hidden');
+            box.scrollIntoView({ behavior: 'smooth', block: 'center' });
+            alert(mensaje);
+        }
+
+        function ocultarAlertaDuplicado() {
+            const box = document.getElementById('alertaVentaDuplicada');
+            if (box) {
+                box.innerText = '';
+                box.classList.add('hidden');
+            }
+        }
+
+        async function existeVentaCancelada(numVenta) {
+            const limpio = (numVenta || '').trim();
+            if (!limpio) return false;
+
+            const { data, error } = await supabaseClient
+                .from('cenis_cancelaciones')
+                .select('id, num_venta')
+                .eq('num_venta', limpio)
+                .limit(1);
+
+            if (error) {
+                console.error('Error al verificar duplicado:', error.message);
+                return false;
+            }
+            return Array.isArray(data) && data.length > 0;
+        }
+
+        async function verificarLimiteCancelacion(nombreAlmacen) {
+            const objAlmacen = [...CATALOGOS.almacenes.Nacional, ...CATALOGOS.almacenes.Extranjero]
+                .find(a => a.nombre === nombreAlmacen);
+            if (!objAlmacen || !objAlmacen.limiteCancelaciones || objAlmacen.limiteCancelaciones <= 0) {
+                return true;
+            }
+            const mesActual = new Date().toISOString().slice(0, 7) + '-01';
+            const { count } = await supabaseClient
+                .from('cenis_cancelaciones')
+                .select('*', { count: 'exact', head: true })
+                .eq('centro_distribucion', nombreAlmacen)
+                .gte('fecha_registro_manual', mesActual);
+
+            if ((count || 0) >= objAlmacen.limiteCancelaciones) {
+                alert(`Se alcanzó el límite mensual de cancelaciones (${objAlmacen.limiteCancelaciones}) para ${nombreAlmacen}.`);
+                return false;
+            }
+            return true;
+        }
+
+        async function handleInsert(formElement, tableName) {
+            if (guardandoRegistro) return;
+
+            const submitBtn = formElement.querySelector('button[type="submit"]');
+            const textoOriginalBtn = submitBtn ? submitBtn.innerText : '';
+
+            if (!usuarioActual) {
+                alert('Debes iniciar sesión con un usuario para subir información.');
+                return;
+            }
+            if (!tipoSel.value || !centroSel.value) {
+                alert('Por favor selecciona primero el Tipo de Almacén y el Centro de Distribución.');
+                return;
+            }
+
+            guardandoRegistro = true;
+            if (submitBtn) {
+                submitBtn.disabled = true;
+                submitBtn.innerText = 'Guardando...';
+            }
+
+            try {
+                if (tableName === 'cenis_cancelaciones') {
+                    const permitido = await verificarLimiteCancelacion(centroSel.value);
+                    if (!permitido) return;
+                }
+
+                const formData = new FormData(formElement);
+                const payload = Object.fromEntries(formData.entries());
+
+                Object.keys(payload).forEach(k => {
+                    if (k.startsWith('monto_') && payload[k] === '') payload[k] = 0;
+                    if (payload[k] === '') payload[k] = null;
+                });
+
+                payload.fecha = payload.fecha_registro_manual;
+                payload.fecha_registro_servidor = new Date().toISOString();
+                payload.registrado_por = usuarioActual;
+                payload.tipo_almacen = tipoSel.value;
+                payload.centro_distribucion = centroSel.value;
+                payload.pais = paisInput.value || 'México';
+
+                if (tableName === 'cenis_cancelaciones') {
+                    const duplicada = await existeVentaCancelada(payload.num_venta);
+                    if (duplicada) {
+                        mostrarAlertaDuplicado(
+                            `¡Alerta! El número de nota de venta "${payload.num_venta}" ya existe en cancelaciones. No se agregó el registro.`
+                        );
+                        return;
+                    }
+                    ocultarAlertaDuplicado();
+                }
+
+                const { error } = await supabaseClient.from(tableName).insert([payload]);
+                if (error) {
+                    alert('Error al guardar en Supabase: ' + error.message);
+                } else {
+                    alert('Registro guardado exitosamente.');
+                    formElement.reset();
+                    calcTotalCancel();
+                    calcTotalCambio();
+                }
+            } finally {
+                guardandoRegistro = false;
+                if (submitBtn) {
+                    submitBtn.disabled = false;
+                    submitBtn.innerText = textoOriginalBtn;
+                }
+            }
+        }
+
+        document.getElementById('formCancelaciones').addEventListener('submit', e => {
+            e.preventDefault();
+            handleInsert(e.target, 'cenis_cancelaciones');
+        });
+
+        document.getElementById('formCambios').addEventListener('submit', e => {
+            e.preventDefault();
+            handleInsert(e.target, 'cenis_cambios_pago');
+        });
     </script>
 </body>
 
