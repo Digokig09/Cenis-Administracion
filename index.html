@@ -6,12 +6,350 @@
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
     <title>Administrador CENIS | Ismerely</title>
     <script src="https://cdn.tailwindcss.com"></script>
+    <link rel="stylesheet" href="estilos_cenis.css">
     <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
     <script src="https://cdn.sheetjs.com/xlsx-0.20.1/package/dist/xlsx.full.min.js"></script>
     <script src="https://cdn.jsdelivr.net/npm/@emailjs/browser@3/dist/email.min.js"></script>
     <script src="https://cdn.jsdelivr.net/npm/chart.js"></script>
-    <link rel="stylesheet" href="estilos_cenis.css">
     <script src="https://cdn.jsdelivr.net/npm/exceljs@4.4.0/dist/exceljs.min.js"></script>
+    <style>
+        @import url('https://fonts.googleapis.com/css2?family=Poppins:wght@400;500;600;700;800&display=swap');
+
+        :root {
+            --ismerely-rosa: #e6007e;
+            --ismerely-rosa-claro: #f49ac1;
+            --ismerely-rosa-fondo: #fff5fa;
+            --ismerely-verde: #8cc63f;
+            --ismerely-oscuro: #2b1926;
+            --ismerely-blanco: #ffffff;
+            --ismerely-borde: #f5d0e3;
+        }
+
+        * {
+            box-sizing: border-box;
+            font-family: 'Poppins', sans-serif;
+        }
+
+        body {
+            margin: 0;
+            padding: 0;
+            min-height: 100vh;
+            background-color: #fdf9fb;
+            background-image:
+                radial-gradient(circle at 12% 15%, rgba(230, 0, 126, 0.08) 0%, transparent 45%),
+                radial-gradient(circle at 88% 85%, rgba(140, 198, 63, 0.10) 0%, transparent 45%);
+            color: var(--ismerely-oscuro);
+        }
+
+        .header-cenis {
+            background: linear-gradient(125deg, var(--ismerely-oscuro) 0%, #461731 55%, var(--ismerely-rosa) 100%);
+            color: var(--ismerely-blanco);
+            padding: 1.15rem 2rem;
+            border-bottom: 4px solid var(--ismerely-verde);
+            box-shadow: 0 8px 25px rgba(43, 25, 38, 0.14);
+            display: flex;
+            flex-wrap: wrap;
+            align-items: center;
+            justify-content: space-between;
+            gap: 1rem;
+            margin-bottom: 1.75rem;
+        }
+
+        .brand-box {
+            display: flex;
+            align-items: center;
+            gap: 0.9rem;
+        }
+
+        .logo-ismerely {
+            height: 48px;
+            width: auto;
+            background: var(--ismerely-blanco);
+            padding: 6px 10px;
+            border-radius: 12px;
+            box-shadow: 0 4px 12px rgba(0, 0, 0, 0.18);
+            object-fit: contain;
+        }
+
+        .tarjeta-cenis {
+            background: var(--ismerely-blanco);
+            border-radius: 18px;
+            border: 1px solid #f5dce8;
+            border-left: 5px solid var(--ismerely-rosa);
+            box-shadow: 0 10px 28px rgba(43, 25, 38, 0.06);
+            padding: 1.5rem;
+            transition: transform 0.2s ease, box-shadow 0.2s ease;
+        }
+
+        .tarjeta-cenis:hover {
+            box-shadow: 0 14px 34px rgba(230, 0, 126, 0.09);
+        }
+
+        .login-card-elevada {
+            border-left-width: 6px;
+            box-shadow: 0 22px 48px rgba(43, 25, 38, 0.14), 0 0 0 1px rgba(230, 0, 126, 0.06);
+        }
+
+        .login-input {
+            background-color: #fffafd;
+            color: var(--ismerely-oscuro);
+            transition: border-color 0.2s ease, box-shadow 0.2s ease, background-color 0.2s ease;
+        }
+
+        .login-input:focus {
+            background-color: #ffffff;
+            box-shadow: 0 0 0 3px rgba(230, 0, 126, 0.14);
+        }
+
+        .btn-rosa {
+            background: linear-gradient(135deg, #e6007e 0%, #c4006b 100%);
+            color: #fff;
+            font-weight: 700;
+            border-radius: 12px;
+            border: none;
+            cursor: pointer;
+            transition: all 0.2s ease;
+            box-shadow: 0 6px 16px rgba(230, 0, 126, 0.25);
+        }
+
+        .btn-rosa:hover:not(:disabled) {
+            transform: translateY(-1px);
+            box-shadow: 0 8px 20px rgba(230, 0, 126, 0.35);
+        }
+
+        .btn-rosa:disabled,
+        .btn-verde:disabled,
+        .btn-oscuro:disabled {
+            opacity: 0.6;
+            cursor: not-allowed;
+        }
+
+        .btn-verde {
+            background: linear-gradient(135deg, #8cc63f 0%, #73a82c 100%);
+            color: #fff;
+            font-weight: 700;
+            border-radius: 12px;
+            border: none;
+            cursor: pointer;
+            transition: all 0.2s ease;
+            box-shadow: 0 6px 16px rgba(140, 198, 63, 0.28);
+        }
+
+        .btn-verde:hover:not(:disabled) {
+            transform: translateY(-1px);
+            box-shadow: 0 8px 20px rgba(140, 198, 63, 0.38);
+        }
+
+        .btn-oscuro {
+            background: var(--ismerely-oscuro);
+            color: #fff;
+            font-weight: 600;
+            border-radius: 12px;
+            border: none;
+            cursor: pointer;
+            transition: all 0.2s ease;
+        }
+
+        .btn-oscuro:hover:not(:disabled) {
+            background: #43273b;
+        }
+
+        .tabla-ismerely {
+            width: 100%;
+            border-collapse: separate;
+            border-spacing: 0;
+            overflow: hidden;
+            border-radius: 14px;
+            border: 1px solid #f3d6e4;
+        }
+
+        .tabla-ismerely thead th {
+            background: var(--ismerely-oscuro);
+            color: #fff;
+            font-weight: 600;
+            font-size: 0.78rem;
+            text-transform: uppercase;
+            letter-spacing: 0.04em;
+            padding: 0.85rem 1rem;
+            text-align: left;
+            vertical-align: middle;
+        }
+
+        .tabla-ismerely tbody tr {
+            background: #fff;
+            transition: background-color 0.15s ease;
+        }
+
+        .tabla-ismerely tbody tr:nth-child(even) {
+            background: var(--ismerely-rosa-fondo);
+        }
+
+        .tabla-ismerely tbody tr:hover {
+            background: #ffe9f3;
+        }
+
+        .tabla-ismerely tbody td {
+            padding: 0.75rem 1rem;
+            border-bottom: 1px solid #f7e4ee;
+            font-size: 0.85rem;
+            vertical-align: middle;
+        }
+
+        .tabla-ismerely td span[class*="rounded-full"],
+        .badge-monto {
+            display: inline-flex;
+            align-items: center;
+            white-space: nowrap;
+            line-height: 1.2;
+            padding: 0.25rem 0.65rem;
+            border-radius: 999px;
+            font-weight: 700;
+            font-size: 0.78rem;
+        }
+
+        .badge-monto {
+            background: rgba(140, 198, 63, 0.16);
+            color: #4f7918;
+        }
+
+        @keyframes fadeInUp {
+            from {
+                opacity: 0;
+                transform: translateY(8px);
+            }
+
+            to {
+                opacity: 1;
+                transform: translateY(0);
+            }
+        }
+
+        @keyframes modalPop {
+            from {
+                opacity: 0;
+                transform: scale(0.95) translateY(6px);
+            }
+
+            to {
+                opacity: 1;
+                transform: scale(1) translateY(0);
+            }
+        }
+
+        .animar-entrada {
+            animation: fadeInUp 0.28s ease-out;
+        }
+
+        .cenis-modal-box {
+            animation: modalPop 0.18s ease-out;
+        }
+
+        .multiselect-wrapper {
+            position: relative;
+        }
+
+        .multiselect-trigger {
+            width: 100%;
+            display: flex;
+            align-items: center;
+            justify-content: space-between;
+            gap: 0.5rem;
+            background: #ffffff;
+            color: var(--ismerely-oscuro);
+            border: 2px solid #fce7f3;
+            border-radius: 12px;
+            padding: 0.55rem 0.85rem;
+            font-size: 0.82rem;
+            font-weight: 600;
+            cursor: pointer;
+            min-height: 40px;
+            transition: border-color 0.2s ease, box-shadow 0.2s ease;
+        }
+
+        .multiselect-trigger:hover,
+        .multiselect-trigger.activo {
+            border-color: var(--ismerely-rosa);
+            box-shadow: 0 0 0 3px rgba(230, 0, 126, 0.12);
+        }
+
+        .multiselect-dropdown {
+            position: absolute;
+            top: calc(100% + 6px);
+            left: 0;
+            right: 0;
+            min-width: 290px;
+            z-index: 60;
+            background: #ffffff;
+            border: 2px solid #f49ac1;
+            border-radius: 14px;
+            padding: 0.75rem;
+            box-shadow: 0 18px 40px rgba(43, 25, 38, 0.18);
+        }
+
+        .multiselect-grid {
+            display: grid;
+            grid-template-columns: repeat(auto-fill, minmax(180px, 1fr));
+            gap: 0.4rem;
+            max-height: 220px;
+            overflow-y: auto;
+        }
+
+        .chip-opcion {
+            display: flex;
+            align-items: center;
+            gap: 0.45rem;
+            padding: 0.4rem 0.6rem;
+            border-radius: 9px;
+            border: 1px solid #f5dce8;
+            background: #fdf9fb;
+            font-size: 0.75rem;
+            font-weight: 600;
+            cursor: pointer;
+            transition: all 0.15s ease;
+        }
+
+        .chip-opcion:hover {
+            border-color: var(--ismerely-rosa);
+            background: #fff5fa;
+        }
+
+        .chip-opcion.seleccionado {
+            background: #fff0f7;
+            border-color: var(--ismerely-rosa);
+            color: var(--ismerely-rosa);
+        }
+
+        .chip-opcion input[type="checkbox"] {
+            accent-color: var(--ismerely-rosa);
+        }
+
+        .scroll-sync-top {
+            overflow-x: auto;
+            overflow-y: hidden;
+            height: 11px;
+            margin-bottom: 8px;
+            border-radius: 999px;
+            background: #fdf2f8;
+        }
+
+        .scroll-sync-top::-webkit-scrollbar,
+        .overflow-x-auto::-webkit-scrollbar {
+            height: 8px;
+            width: 8px;
+        }
+
+        .scroll-sync-top::-webkit-scrollbar-thumb,
+        .overflow-x-auto::-webkit-scrollbar-thumb {
+            background: linear-gradient(90deg, #e6007e, #8cc63f);
+            border-radius: 999px;
+        }
+
+        .scroll-sync-top::-webkit-scrollbar-track,
+        .overflow-x-auto::-webkit-scrollbar-track {
+            background: #fce7f3;
+            border-radius: 999px;
+        }
+    </style>
 </head>
 
 <body class="animar-entrada">
@@ -19,7 +357,9 @@
     <div id="loginView" class="flex items-center justify-center min-h-screen p-4">
         <div class="tarjeta-cenis login-card-elevada max-w-md w-full">
             <div class="flex items-center gap-3 mb-5 pb-4 border-b border-pink-100">
-                <img src="logo_ismerely.png" alt="Ismerely" class="logo-ismerely">
+                <img src="logo_ismerely.png"
+                    onerror="this.src='https://placehold.co/120x48/2b1926/ffffff?text=ISMERELY'" alt="Ismerely"
+                    class="logo-ismerely">
                 <div>
                     <span
                         class="inline-block text-[10px] font-extrabold uppercase tracking-wider px-2 py-0.5 rounded-full bg-pink-50 text-[#e6007e] mb-1">
@@ -68,7 +408,9 @@
     <div id="adminView" class="hidden">
         <header class="header-cenis mb-3">
             <div class="brand-box">
-                <img src="logo_ismerely.png" alt="Ismerely Mi Estilo de Vida" class="logo-ismerely">
+                <img src="logo_ismerely.png"
+                    onerror="this.src='https://placehold.co/120x48/2b1926/ffffff?text=ISMERELY'"
+                    alt="Ismerely Mi Estilo de Vida" class="logo-ismerely">
                 <div>
                     <h1 class="text-xl font-bold m-0">Panel de Administración Total - CENIS</h1>
                     <p id="adminUserLabel" class="text-xs text-pink-100 m-0">Sesión activa</p>
@@ -76,8 +418,10 @@
             </div>
             <div class="flex flex-wrap gap-2">
                 <a href="vales.html" class="btn-verde px-3 py-2 text-xs uppercase no-underline">Vales por Equipo</a>
-                <button type="button" onclick="abrirModalPapelera()" class="btn-oscuro px-3 py-2 text-xs uppercase">🗑
-                    Papelera de Reciclaje</button>
+                <a href="convertidor_excel.html" class="btn-oscuro px-3 py-2 text-xs uppercase no-underline">Reparador
+                    Excel</a>
+                <button type="button" onclick="abrirModalPapelera()"
+                    class="btn-oscuro px-3 py-2 text-xs uppercase">Papelera de Reciclaje</button>
                 <button type="button" onclick="logout()" class="btn-rosa px-3 py-2 text-xs uppercase">Cerrar
                     Sesión</button>
             </div>
@@ -102,7 +446,7 @@
                     </button>
                     <button type="button" data-sec="sec-graficas" onclick="mostrarSeccionAdmin('sec-graficas')"
                         class="tab-sec-admin px-3.5 py-2 rounded-xl font-bold text-[#2b1926] hover:bg-[#fff5fa] transition">
-                        📊 Gráficas
+                        Gráficas
                     </button>
                     <button type="button" data-sec="sec-usuarios" onclick="mostrarSeccionAdmin('sec-usuarios')"
                         class="tab-sec-admin px-3.5 py-2 rounded-xl font-bold text-[#2b1926] hover:bg-[#fff5fa] transition">
@@ -123,7 +467,7 @@
             </div>
         </nav>
 
-        <div class="max-w-7xl mx-auto px-4 space-y-6">
+        <div class="max-w-7xl mx-auto px-4 space-y-6 pb-12">
             <!-- SECCIÓN 1: AVISOS -->
             <section id="sec-avisos" class="seccion-admin tarjeta-cenis" style="border-left-color: #e6007e;">
                 <div class="flex flex-wrap justify-between items-center gap-3 mb-3">
@@ -139,8 +483,8 @@
                             class="border-2 border-pink-100 rounded-lg p-1.5 text-xs bg-white">
                         <button type="button" onclick="evaluarAvisosCinco()"
                             class="btn-oscuro px-3 py-2 text-xs uppercase">Actualizar</button>
-                        <button type="button" onclick="enviarCorreoAvisosCinco()"
-                            class="btn-rosa px-3 py-2 text-xs uppercase">✉️ Enviar Aviso</button>
+                        <button type="button" onclick="abrirModalAvisoPersonalizado()"
+                            class="btn-rosa px-3 py-2 text-xs uppercase">Enviar Aviso</button>
                     </div>
                 </div>
 
@@ -149,7 +493,7 @@
                 </div>
             </section>
 
-            <!-- SECCIÓN 2: REPORTES EJECUTIVOS (NO INCLUYE VALES) -->
+            <!-- SECCIÓN 2: REPORTES EJECUTIVOS -->
             <section id="sec-reportes" class="seccion-admin hidden tarjeta-cenis"
                 style="border-left-color: var(--ismerely-verde);">
                 <div class="flex flex-wrap justify-between items-center gap-2 mb-2">
@@ -214,7 +558,7 @@
                     <div class="md:col-span-1 flex">
                         <button type="button" onclick="abrirModalEnvioReporte()" title="Preparar y Enviar"
                             class="btn-rosa w-full py-2.5 px-3 text-xs uppercase whitespace-nowrap">
-                            ✉️ Enviar
+                            Enviar
                         </button>
                     </div>
                 </div>
@@ -243,27 +587,30 @@
                 </div>
             </section>
 
-            <!-- SECCIÓN 3: CONFIRMACIÓN DE VALES POR EQUIPO (1 CORREO POR VALE Y POR EQUIPO) -->
+            <!-- SECCIÓN 3: CONFIRMACIÓN DE VALES POR EQUIPO -->
             <section id="sec-vales" class="seccion-admin hidden tarjeta-cenis" style="border-left-color: #e6007e;">
                 <div class="flex flex-wrap justify-between items-center gap-3 mb-4">
                     <div>
                         <h2 class="text-lg font-bold m-0">Confirmación de Vales · 3 Equipos</h2>
-                        <p class="text-xs text-slate-500 m-0">Envía un correo de confirmación por cada vale usando la
-                            plantilla correspondiente a su equipo.</p>
+                        <p class="text-xs text-slate-500 m-0">Consulta todos los detalles del vale, reclasifica equipo o
+                            envía confirmación individual.</p>
                     </div>
                     <div class="flex flex-wrap items-center gap-2 text-xs">
-                        <select id="filtroAreaValesAdmin" onchange="cargarValesCenis()" class="w-48">
-                            <option value="ALL">Todos los equipos (3)</option>
-                            <option value="Call Center y Experiencia">Call Center y Experiencia</option>
-                            <option value="Call Center">Call Center</option>
-                            <option value="Experiencia">Experiencia</option>
-                        </select>
+                        <div class="w-60">
+                            <select id="filtroAreaValesAdmin" onchange="renderTablaValesAdmin()">
+                                <option value="ALL">Todos los equipos (3)</option>
+                                <option value="Validación (Call Center y Experiencia)">Validación (Call Center y Exp.)
+                                </option>
+                                <option value="Call Center">Call Center</option>
+                                <option value="Experiencia">Experiencia</option>
+                            </select>
+                        </div>
                         <input type="email" id="remitenteTrabajoInput" placeholder="Correo remitente trabajo (opcional)"
-                            class="border-2 border-pink-100 focus:border-[#e6007e] rounded-lg px-2.5 py-1.5 bg-white outline-none">
+                            class="border-2 border-pink-100 focus:border-[#e6007e] rounded-lg px-2.5 py-2 bg-white outline-none">
                         <button type="button" onclick="cargarValesCenis()"
                             class="btn-oscuro px-3 py-2 text-xs uppercase">Actualizar</button>
                         <button type="button" onclick="enviarNotificacionValesListos()"
-                            class="btn-rosa px-4 py-2 text-xs uppercase">✉️ Confirmar Vales (1 por Vale)</button>
+                            class="btn-rosa px-4 py-2 text-xs uppercase">Confirmar Vales (1 por Vale)</button>
                     </div>
                 </div>
 
@@ -272,7 +619,8 @@
                     <div>
                         <label class="block font-bold mb-1">Equipo / Área</label>
                         <select id="valeArea">
-                            <option value="Call Center y Experiencia" selected>Call Center y Experiencia</option>
+                            <option value="Validación (Call Center y Experiencia)" selected>Validación (CC y Exp.)
+                            </option>
                             <option value="Call Center">Call Center</option>
                             <option value="Experiencia">Experiencia</option>
                         </select>
@@ -303,255 +651,192 @@
                     </div>
                 </form>
 
+                <div
+                    class="grid grid-cols-1 md:grid-cols-4 gap-3 mb-4 bg-[#fdf9fb] p-3 rounded-xl border border-pink-100 text-xs">
+                    <div class="md:col-span-2">
+                        <label class="block font-bold mb-1">Buscar en vales (folio, código, embajador, correo, asunto,
+                            factura)</label>
+                        <input type="text" id="buscadorValesAdmin" oninput="renderTablaValesAdmin()"
+                            placeholder="Ej. VALES_208, 116077, Martha, correo@..."
+                            class="w-full border-2 border-pink-100 focus:border-[#e6007e] rounded-lg p-2 bg-white outline-none">
+                    </div>
+                    <div>
+                        <label class="block font-bold mb-1">Filtrar por fecha</label>
+                        <div class="flex items-center gap-1.5">
+                            <input type="date" id="buscadorFechaValesAdmin" onchange="renderTablaValesAdmin()"
+                                class="w-full border-2 border-pink-100 focus:border-[#e6007e] rounded-lg p-2 bg-white outline-none">
+                            <button type="button" onclick="limpiarFiltroFechaValesAdmin()" title="Limpiar fecha"
+                                class="px-2.5 py-2 rounded-lg border border-pink-200 bg-white font-bold text-slate-600 hover:text-[#e6007e]">
+                                x
+                            </button>
+                        </div>
+                    </div>
+                    <div>
+                        <label class="block font-bold mb-1">Estado del vale</label>
+                        <select id="filtroEstadoValesAdmin" onchange="renderTablaValesAdmin()">
+                            <option value="ALL">Todos los estados</option>
+                            <option value="PENDIENTE">Pendiente confirmación</option>
+                            <option value="CONFIRMADO">Confirmado / Enviado</option>
+                        </select>
+                    </div>
+                </div>
+
                 <div class="overflow-x-auto">
                     <table class="tabla-ismerely text-xs">
                         <thead>
                             <tr>
                                 <th>Sel.</th>
+                                <th>Folio</th>
                                 <th>Fecha</th>
-                                <th>Equipo / Área</th>
-                                <th>Vale / Código</th>
+                                <th>Equipo</th>
+                                <th>Código Vale</th>
                                 <th>Embajador</th>
                                 <th>Monto</th>
-                                <th>Correos Destino</th>
+                                <th>Correo</th>
                                 <th>Estado</th>
-                                <th class="text-right">Acción</th>
+                                <th class="text-right">Acciones</th>
                             </tr>
                         </thead>
-                        <tbody id="tablaValesBody">
-                            <tr>
-                                <td colspan="9" class="text-center text-slate-400 py-4">Abre la sección para cargar
-                                    vales...</td>
-                            </tr>
-                        </tbody>
+                        <tbody id="tablaValesBody"></tbody>
                     </table>
                 </div>
             </section>
 
-            <!-- SECCIÓN 4: GRÁFICAS EN ADMINISTRADOR -->
-            <section id="sec-graficas" class="seccion-admin hidden tarjeta-cenis" style="border-left-color: #e6007e;">
+            <!-- SECCIÓN 4: GRÁFICAS -->
+            <section id="sec-graficas" class="seccion-admin hidden tarjeta-cenis">
                 <div class="flex flex-wrap justify-between items-center gap-3 mb-4">
-                    <div>
-                        <h2 class="text-lg font-bold m-0">Gráficas de Incidencias y Ventas en Administrador</h2>
-                        <p class="text-xs text-slate-500 m-0">Consulta visual de tendencias, montos y centros incluyendo
-                            cancelaciones, cambios de pago y ventas diarias.</p>
-                    </div>
-                    <div class="flex flex-wrap gap-2">
+                    <h2 class="text-lg font-bold m-0">Gráficas Operativas</h2>
+                    <div class="flex flex-wrap gap-2 text-xs">
                         <input type="date" id="grafFechaInicio" onchange="cargarGraficasAdmin()"
-                            class="border-2 border-pink-100 rounded-lg p-1.5 text-xs bg-white">
+                            class="border-2 border-pink-100 rounded-lg p-1.5 bg-white">
                         <input type="date" id="grafFechaFin" onchange="cargarGraficasAdmin()"
-                            class="border-2 border-pink-100 rounded-lg p-1.5 text-xs bg-white">
-                        <button type="button" onclick="cargarGraficasAdmin()"
-                            class="btn-verde px-3 py-1.5 text-xs uppercase">Actualizar Gráficas</button>
+                            class="border-2 border-pink-100 rounded-lg p-1.5 bg-white">
                     </div>
                 </div>
-
-                <div class="grid grid-cols-1 md:grid-cols-2 gap-6">
+                <div class="grid grid-cols-1 md:grid-cols-2 gap-4">
                     <div class="bg-[#fdf9fb] border border-pink-100 rounded-xl p-3">
-                        <h3 class="font-bold text-sm mb-2">Tendencia de Montos ($)</h3>
                         <canvas id="adminChartTendencia"></canvas>
                     </div>
                     <div class="bg-[#fdf9fb] border border-pink-100 rounded-xl p-3">
-                        <h3 class="font-bold text-sm mb-2">Registros por Almacén</h3>
                         <canvas id="adminChartAlmacenes"></canvas>
                     </div>
                 </div>
             </section>
 
-            <!-- SECCIÓN 5: USUARIOS + ROLES/AUTORIZACIÓN + FORMAS DE PAGO Y ALMACENES -->
-            <section id="sec-usuarios" class="seccion-admin hidden grid grid-cols-1 lg:grid-cols-2 gap-6">
-                <div class="tarjeta-cenis">
-                    <h2 class="text-lg font-bold mb-1">Usuarios, Roles y Autorización</h2>
-                    <p class="text-xs text-slate-500 mb-4">Define el rol de cada usuario y activa/desactiva si sigue
-                        autorizado para entrar sin tener que borrarlo.</p>
+            <!-- SECCIÓN 5: USUARIOS, ROLES Y PAGOS -->
+            <section id="sec-usuarios" class="seccion-admin hidden tarjeta-cenis space-y-5">
+                <h2 class="text-lg font-bold m-0">Usuarios, Roles y Catálogo de Formas de Pago</h2>
 
-                    <form id="formNuevoUsuario" class="space-y-3">
-                        <div class="grid grid-cols-1 sm:grid-cols-2 gap-2.5">
-                            <input type="email" id="nuevoUsuarioEmail" placeholder="correo@empresa.com" required
-                                class="w-full border-2 border-pink-100 rounded-lg p-2 text-xs">
-                            <input type="password" id="nuevoUsuarioPass" placeholder="Contraseña (mín. 6, si es nuevo)"
-                                class="w-full border-2 border-pink-100 rounded-lg p-2 text-xs">
-                        </div>
-                        <div class="grid grid-cols-1 sm:grid-cols-2 gap-2.5 items-center">
-                            <select id="nuevoUsuarioRol">
-                                <option value="administrador">Administrador (Total)</option>
-                                <option value="coordinador" selected>Coordinador (Equipo Operativo)</option>
-                                <option value="vales_call_center_exp">Vales · Call Center y Experiencia</option>
-                                <option value="vales_call_center">Vales · Call Center</option>
-                                <option value="vales_experiencia">Vales · Experiencia</option>
-                            </select>
-                            <label class="flex items-center gap-2 text-xs font-bold cursor-pointer px-1">
-                                <input type="checkbox" id="nuevoUsuarioAutorizado" checked class="accent-[#8cc63f]">
-                                <span>Usuario autorizado para entrar</span>
-                            </label>
-                        </div>
-                        <button type="submit" class="btn-oscuro px-4 py-2 text-xs uppercase">Guardar / Asignar
-                            Usuario</button>
-                    </form>
-                    <p id="msgUsuario" class="text-xs mt-2 font-semibold"></p>
+                <form id="formNuevoUsuario" class="grid grid-cols-1 md:grid-cols-5 gap-3 text-xs">
+                    <input type="email" id="nuevoUsuarioEmail" required placeholder="correo@ismerely.com"
+                        class="border-2 border-pink-100 rounded-lg p-2 bg-white">
+                    <input type="password" id="nuevoUsuarioPass" placeholder="Contraseña (opc. si ya existe)"
+                        class="border-2 border-pink-100 rounded-lg p-2 bg-white">
+                    <select id="nuevoUsuarioRol">
+                        <option value="administrador">Administrador</option>
+                        <option value="coordinador">Coordinador</option>
+                        <option value="vales_call_center_exp">Vales · CC y Exp.</option>
+                        <option value="vales_call_center">Vales · Call Center</option>
+                        <option value="vales_experiencia">Vales · Experiencia</option>
+                    </select>
+                    <label class="flex items-center gap-2 font-semibold">
+                        <input type="checkbox" id="nuevoUsuarioAutorizado" checked class="accent-[#e6007e]">
+                        Autorizado
+                    </label>
+                    <button type="submit" class="btn-verde py-2 px-3 uppercase">Guardar Usuario</button>
+                </form>
+                <p id="msgUsuario" class="text-xs font-semibold hidden"></p>
 
-                    <div class="mt-4 pt-4 border-t border-pink-100">
-                        <h3 class="text-xs font-bold uppercase text-[#2b1926] mb-2">Usuarios Configurados (Rol y
-                            Autorización)</h3>
-                        <div id="listaUsuariosOperadores" class="space-y-2 text-xs max-h-60 overflow-y-auto"></div>
-                    </div>
-                </div>
+                <div id="listaUsuariosOperadores" class="space-y-2 text-xs"></div>
 
-                <div class="space-y-6">
-                    <!-- Catálogo Global de Formas de Pago: Agregar / Borrar -->
-                    <div class="tarjeta-cenis" style="border-left-color: #e6007e;">
-                        <h2 class="text-base font-bold mb-1">Catálogo de Formas de Pago (Agregar / Borrar)</h2>
-                        <p class="text-xs text-slate-500 mb-3">Agrega nuevas formas de pago o elimina las que ya no se
-                            usen.</p>
-                        <div class="flex gap-2 mb-3">
-                            <input type="text" id="nuevaFormaPagoInput" placeholder="Ej. CLIP / MERCADO PAGO"
-                                class="flex-1 border-2 border-pink-100 rounded-lg p-2 text-xs uppercase outline-none">
-                            <button type="button" onclick="agregarFormaPagoGlobal()"
-                                class="btn-rosa px-3.5 py-2 text-xs uppercase">+ Agregar</button>
-                        </div>
-                        <div id="listaFormasPagoGlobales" class="flex flex-wrap gap-1.5 text-xs"></div>
-                    </div>
-
-                    <!-- Reglas por Almacén: Límite y Activar/Desactivar Formas de Pago -->
-                    <div class="tarjeta-cenis" style="border-left-color: var(--ismerely-verde);">
-                        <h2 class="text-base font-bold mb-2">Límite y Formas de Pago Habilitadas por Almacén</h2>
-                        <div class="grid grid-cols-1 md:grid-cols-2 gap-3 mb-3">
-                            <select id="cfgAlmacenSelect" onchange="cargarCfgAlmacen()"></select>
-                            <input type="number" id="cfgLimiteCancel" min="0"
-                                placeholder="Límite mensual (0 = sin límite)"
-                                class="border-2 border-pink-100 rounded-lg p-2 text-sm">
-                        </div>
-                        <label class="block text-xs font-bold mb-1">Activar o desactivar formas de pago para este
-                            almacén:</label>
-                        <div id="cfgFormasPagoBoxes"
-                            class="grid grid-cols-2 sm:grid-cols-3 gap-1.5 text-xs mb-3 bg-[#fdf9fb] p-3 rounded-lg">
-                        </div>
-                        <button type="button" onclick="guardarCfgAlmacen()"
-                            class="btn-verde px-4 py-2 text-xs uppercase">Guardar Reglas del Almacén</button>
-                        <span id="msgCfgAlmacen" class="text-xs ml-2 font-semibold text-emerald-700"></span>
-                    </div>
-                </div>
-            </section>
-
-            <!-- SECCIÓN 6: IMPORTAR Y EXPORTAR EXCEL (INCLUYE VALES) -->
-            <section id="sec-excel" class="seccion-admin hidden space-y-6">
-                <div class="tarjeta-cenis">
-                    <h2 class="text-lg font-bold mb-1">Importar desde Excel (Machotes 2027 y Vales)</h2>
-                    <p class="text-xs text-slate-500 mb-4">Integra Cancelaciones, Cambios de Pago, Ventas Diarias o
-                        <strong>Nuevos Vales</strong> evitando duplicados.
-                    </p>
-                    <div class="grid grid-cols-1 md:grid-cols-3 gap-4 items-end">
-                        <div>
-                            <label class="block text-xs font-bold uppercase mb-1">Tipo de archivo</label>
-                            <select id="excelTipoTabla">
-                                <option value="cenis_cancelaciones">Formato de Cancelaciones</option>
-                                <option value="cenis_cambios_pago">Formato de Cambios de Forma de Pago</option>
-                                <option value="cenis_ventas_diarias">Formato de Ventas Diarias</option>
-                                <option value="cenis_vales">Formato de Nuevos Vales (3 Equipos)</option>
-                            </select>
-                        </div>
-                        <div>
-                            <label class="block text-xs font-bold uppercase mb-1">Archivo .xlsx</label>
-                            <input type="file" id="excelFile" accept=".xlsx, .xls" class="input-file-ismerely">
-                        </div>
-                        <button id="btnSubirExcel" type="button" onclick="procesarExcel()"
-                            class="btn-rosa py-2.5 px-4 text-xs uppercase">Subir e Integrar</button>
-                    </div>
-                    <div id="excelStatus" class="mt-3 text-sm font-medium"></div>
-                </div>
-
-                <div class="tarjeta-cenis" style="border-left-color: var(--ismerely-oscuro);">
-                    <div class="flex justify-between items-center mb-3">
-                        <div>
-                            <h2 class="text-base font-bold m-0">Exportar Registros a Excel (Orden de Machote)</h2>
-                            <p class="text-xs text-slate-500 m-0">Filtra por rango de fechas y almacenes específicos.
-                            </p>
-                        </div>
-                    </div>
-
-                    <div class="grid grid-cols-1 md:grid-cols-3 gap-4 mb-4">
-                        <div>
-                            <label class="block text-xs font-bold uppercase mb-1">Formato / Tabla</label>
-                            <select id="expTablaExcel">
-                                <option value="cenis_cancelaciones">Formato de Cancelaciones</option>
-                                <option value="cenis_cambios_pago">Formato de Cambios de Forma de Pago</option>
-                                <option value="cenis_ventas_diarias">Formato de Ventas Diarias</option>
-                            </select>
-                        </div>
-                        <div>
-                            <label class="block text-xs font-bold uppercase mb-1">Fecha Inicio</label>
-                            <input type="date" id="expFechaInicio"
-                                class="w-full border-2 border-pink-100 rounded-lg p-2 text-xs bg-white">
-                        </div>
-                        <div>
-                            <label class="block text-xs font-bold uppercase mb-1">Fecha Fin</label>
-                            <input type="date" id="expFechaFin"
-                                class="w-full border-2 border-pink-100 rounded-lg p-2 text-xs bg-white">
-                        </div>
-                    </div>
-
-                    <div class="bg-[#fdf9fb] border border-pink-200 rounded-xl p-3 mb-4">
-                        <div class="flex flex-wrap justify-between items-center gap-2 mb-2">
-                            <span class="text-xs font-bold uppercase">Almacenes específicos (vacío = todos):</span>
-                            <div class="flex gap-3 text-xs">
-                                <button type="button" onclick="marcarAlmacenesExport(true)"
-                                    class="font-bold text-[#e6007e] hover:underline">Todos</button>
-                                <button type="button" onclick="marcarAlmacenesExport(false)"
-                                    class="font-bold text-slate-600 hover:underline">Limpiar</button>
-                            </div>
-                        </div>
-                        <div id="expListaAlmacenes"
-                            class="grid grid-cols-1 sm:grid-cols-2 md:grid-cols-3 gap-2 max-h-40 overflow-y-auto"></div>
-                    </div>
-
-                    <div class="flex flex-wrap items-center justify-between gap-3">
-                        <span id="expEstadoExcel" class="text-xs font-semibold text-slate-500">Listo para generar
-                            archivo .xlsx</span>
-                        <button type="button" onclick="generarExcelFiltrado()"
-                            class="btn-verde px-5 py-2.5 text-xs uppercase tracking-wider">
-                            Descargar Excel (.xlsx)
+                <div class="pt-4 border-t border-pink-100 space-y-3 text-xs">
+                    <div class="flex flex-wrap gap-2">
+                        <input type="text" id="nuevaFormaPagoInput" placeholder="Nueva forma de pago"
+                            class="border-2 border-pink-100 rounded-lg p-2 bg-white">
+                        <button type="button" onclick="agregarFormaPagoGlobal()" class="btn-rosa px-4 py-2 uppercase">
+                            Agregar Pago
                         </button>
                     </div>
+                    <div id="listaFormasPagoGlobales" class="flex flex-wrap gap-2"></div>
+
+                    <div class="grid grid-cols-1 md:grid-cols-3 gap-3 items-end pt-2">
+                        <select id="cfgAlmacenSelect" onchange="cargarCfgAlmacen()"></select>
+                        <input type="number" id="cfgLimiteCancel" min="0" value="0"
+                            class="border-2 border-pink-100 rounded-lg p-2 bg-white">
+                        <button type="button" onclick="guardarCfgAlmacen()" class="btn-oscuro py-2 px-3 uppercase">
+                            Guardar Config Almacén
+                        </button>
+                    </div>
+                    <div id="cfgFormasPagoBoxes" class="flex flex-wrap gap-3"></div>
+                    <p id="msgCfgAlmacen" class="font-semibold text-emerald-700"></p>
                 </div>
             </section>
 
-            <!-- SECCIÓN 7: AUDITORÍA Y BÚSQUEDA DE HISTORIAL -->
-            <section id="sec-historial" class="seccion-admin hidden tarjeta-cenis"
-                style="border-left-color: var(--ismerely-verde);">
-                <div class="flex flex-wrap justify-between items-center gap-3 mb-4">
+            <!-- SECCIÓN 6: IMPORTAR / EXPORTAR EXCEL -->
+            <section id="sec-excel" class="seccion-admin hidden tarjeta-cenis space-y-4 text-xs">
+                <h2 class="text-lg font-bold m-0">Importar / Exportar Excel</h2>
+                <div class="grid grid-cols-1 md:grid-cols-4 gap-3 items-end">
+                    <select id="excelTipoTabla">
+                        <option value="cenis_cancelaciones">Cancelaciones</option>
+                        <option value="cenis_cambios_pago">Cambios de Pago</option>
+                        <option value="cenis_ventas_diarias">Ventas Diarias</option>
+                        <option value="cenis_vales">Vales</option>
+                    </select>
+                    <input type="file" id="excelFile" accept=".xlsx,.xls,.csv"
+                        class="border-2 border-pink-100 rounded-lg p-1.5 bg-white">
+                    <button type="button" id="btnSubirExcel" onclick="procesarExcel()"
+                        class="btn-verde py-2 px-3 uppercase">Subir e Integrar</button>
+                    <p id="excelStatus" class="font-semibold"></p>
+                </div>
+
+                <div class="pt-4 border-t border-pink-100 space-y-3">
+                    <div class="grid grid-cols-1 md:grid-cols-4 gap-3">
+                        <select id="expTablaExcel">
+                            <option value="cenis_cancelaciones">Cancelaciones</option>
+                            <option value="cenis_cambios_pago">Cambios de Pago</option>
+                            <option value="cenis_ventas_diarias">Ventas Diarias</option>
+                        </select>
+                        <input type="date" id="expFechaInicio" class="border-2 border-pink-100 rounded-lg p-2 bg-white">
+                        <input type="date" id="expFechaFin" class="border-2 border-pink-100 rounded-lg p-2 bg-white">
+                        <button type="button" onclick="generarExcelFiltrado()" class="btn-rosa py-2 px-3 uppercase">
+                            Exportar Excel
+                        </button>
+                    </div>
+                    <div class="flex gap-2">
+                        <button type="button" onclick="marcarAlmacenesExport(true)"
+                            class="text-[#e6007e] font-bold hover:underline">Marcar todos</button>
+                        <button type="button" onclick="marcarAlmacenesExport(false)"
+                            class="text-slate-600 font-bold hover:underline">Limpiar</button>
+                    </div>
+                    <div id="expListaAlmacenes" class="multiselect-grid"></div>
+                    <p id="expEstadoExcel" class="font-semibold"></p>
+                </div>
+            </section>
+
+            <!-- SECCIÓN 7: HISTORIAL -->
+            <section id="sec-historial" class="seccion-admin hidden tarjeta-cenis space-y-4 text-xs">
+                <div class="flex flex-wrap justify-between items-center gap-2">
+                    <h2 id="tablaActivaLabel" class="text-lg font-bold m-0">Historial</h2>
                     <div class="flex flex-wrap gap-2">
                         <button type="button" onclick="cargarHistorial('cenis_cancelaciones')"
-                            class="btn-oscuro px-4 py-2 text-xs">Historial Cancelaciones</button>
+                            class="btn-rosa px-3 py-1.5 uppercase">Cancelaciones</button>
                         <button type="button" onclick="cargarHistorial('cenis_cambios_pago')"
-                            class="btn-verde px-4 py-2 text-xs">Historial Cambios de Pago</button>
+                            class="btn-verde px-3 py-1.5 uppercase">Cambios Pago</button>
                         <button type="button" onclick="cargarHistorial('cenis_ventas_diarias')"
-                            class="btn-rosa px-4 py-2 text-xs">Historial Ventas Diarias</button>
-                    </div>
-                    <span id="tablaActivaLabel" class="text-xs font-bold text-slate-500">Mostrando: Cancelaciones</span>
-                </div>
-
-                <div
-                    class="grid grid-cols-1 md:grid-cols-3 gap-3 mb-4 bg-[#fdf9fb] p-3 rounded-xl border border-pink-100">
-                    <div class="md:col-span-2">
-                        <label class="block text-xs font-bold mb-1">Buscar en historial (usuario que registró, venta,
-                            almacén, embajador, observaciones o motivo)</label>
-                        <input type="text" id="buscadorHistorial" oninput="filtrarHistorialLocal()"
-                            placeholder="Ej. operador@ismerely.com, 49844, IRAPUATO..."
-                            class="w-full border-2 border-pink-100 focus:border-[#e6007e] rounded-lg p-2 text-xs bg-white outline-none">
-                    </div>
-                    <div>
-                        <label class="block text-xs font-bold mb-1">Filtrar por fecha manual</label>
-                        <div class="flex items-center gap-1.5">
-                            <input type="date" id="buscadorFecha" onchange="filtrarHistorialLocal()"
-                                class="w-full border-2 border-pink-100 focus:border-[#e6007e] rounded-lg p-2 text-xs bg-white outline-none">
-                            <button type="button" onclick="limpiarFiltroFechaHistorial()" title="Limpiar fecha"
-                                class="px-2.5 py-2 rounded-lg border border-pink-200 bg-white text-xs font-bold text-slate-600 hover:text-[#e6007e]">
-                                ✕
-                            </button>
-                        </div>
+                            class="btn-oscuro px-3 py-1.5 uppercase">Ventas</button>
                     </div>
                 </div>
-
+                <div class="grid grid-cols-1 md:grid-cols-3 gap-3">
+                    <input type="text" id="buscadorHistorial" oninput="filtrarHistorialLocal()"
+                        placeholder="Buscar folio, embajador, usuario..."
+                        class="md:col-span-2 border-2 border-pink-100 rounded-lg p-2 bg-white">
+                    <div class="flex gap-1.5">
+                        <input type="date" id="buscadorFecha" onchange="filtrarHistorialLocal()"
+                            class="w-full border-2 border-pink-100 rounded-lg p-2 bg-white">
+                        <button type="button" onclick="limpiarFiltroFechaHistorial()"
+                            class="px-3 py-2 rounded-lg border border-pink-200 bg-white font-bold">x</button>
+                    </div>
+                </div>
                 <div class="overflow-x-auto">
                     <table class="tabla-ismerely text-xs">
                         <thead>
@@ -573,7 +858,7 @@
         </div>
     </div>
 
-    <!-- MODAL DETALLE UNO POR UNO -->
+    <!-- MODALES -->
     <div id="modalDetalleRegistro" class="hidden fixed inset-0 bg-black/55 z-50 flex items-center justify-center p-4">
         <div class="tarjeta-cenis max-w-2xl w-full max-h-[90vh] overflow-y-auto animar-entrada">
             <div class="flex justify-between items-center border-b border-pink-100 pb-3 mb-4">
@@ -581,23 +866,78 @@
                     <h3 id="modalTitulo" class="text-lg font-bold m-0">Detalle del Registro</h3>
                     <p id="modalSubtitulo" class="text-xs text-slate-500 m-0"></p>
                 </div>
-                <button type="button" onclick="cerrarModalDetalle()" class="btn-oscuro px-3 py-1 text-xs">✕
-                    Cerrar</button>
+                <button type="button" onclick="cerrarModalDetalle()"
+                    class="btn-oscuro px-3 py-1 text-xs">Cerrar</button>
             </div>
-
             <div id="modalContenidoCampos" class="grid grid-cols-1 sm:grid-cols-2 gap-3 text-xs mb-5"></div>
-
             <div class="flex justify-between items-center pt-3 border-t border-pink-100">
-                <button type="button" onclick="navegarDetalle(-1)" class="btn-oscuro px-4 py-2 text-xs">←
-                    Anterior</button>
+                <button type="button" onclick="navegarDetalle(-1)"
+                    class="btn-oscuro px-4 py-2 text-xs">Anterior</button>
                 <span id="modalContador" class="text-xs font-bold text-[#e6007e]">1 de 1</span>
-                <button type="button" onclick="navegarDetalle(1)" class="btn-verde px-4 py-2 text-xs">Siguiente
-                    →</button>
+                <button type="button" onclick="navegarDetalle(1)" class="btn-verde px-4 py-2 text-xs">Siguiente</button>
             </div>
         </div>
     </div>
 
-    <!-- MODAL PAPELERA DE RECICLAJE -->
+    <div id="modalDetalleVale" class="hidden fixed inset-0 bg-black/60 z-50 flex items-center justify-center p-4">
+        <div class="tarjeta-cenis max-w-3xl w-full max-h-[90vh] overflow-y-auto animar-entrada">
+            <div class="flex justify-between items-center border-b border-pink-100 pb-3 mb-4">
+                <div>
+                    <h3 id="tituloModalDetalleVale" class="text-lg font-bold m-0">Detalle Completo del Vale</h3>
+                    <p id="subtituloModalDetalleVale" class="text-xs text-slate-500 m-0"></p>
+                </div>
+                <button type="button" onclick="document.getElementById('modalDetalleVale').classList.add('hidden')"
+                    class="btn-oscuro px-3 py-1 text-xs">Cerrar</button>
+            </div>
+            <div id="cuerpoModalDetalleVale" class="grid grid-cols-1 sm:grid-cols-2 md:grid-cols-3 gap-3 text-xs"></div>
+        </div>
+    </div>
+
+    <div id="modalEditarRegistro" class="hidden fixed inset-0 bg-black/60 z-50 flex items-center justify-center p-4">
+        <div class="tarjeta-cenis max-w-lg w-full animar-entrada">
+            <div class="flex justify-between items-center border-b border-pink-100 pb-3 mb-4">
+                <div>
+                    <h3 class="text-lg font-bold m-0">Editar Registro Operativo</h3>
+                    <p class="text-xs text-slate-500 m-0">Actualiza los datos principales del folio seleccionado.</p>
+                </div>
+                <button type="button" onclick="cerrarModalEditarRegistro()"
+                    class="btn-oscuro px-3 py-1 text-xs">x</button>
+            </div>
+            <form id="formEditarRegistroModal" class="space-y-3 text-xs">
+                <input type="hidden" id="editRegId">
+                <div class="grid grid-cols-1 sm:grid-cols-2 gap-3">
+                    <div>
+                        <label class="block font-bold mb-1">Núm. de Venta / Folio</label>
+                        <input type="text" id="editRegVenta" required
+                            class="w-full border-2 border-pink-100 rounded-lg p-2 outline-none">
+                    </div>
+                    <div>
+                        <label class="block font-bold mb-1">Responsable</label>
+                        <input type="text" id="editRegResp" required
+                            class="w-full border-2 border-pink-100 rounded-lg p-2 outline-none">
+                    </div>
+                </div>
+                <div class="grid grid-cols-1 sm:grid-cols-2 gap-3">
+                    <div>
+                        <label class="block font-bold mb-1">Centro de Distribución / Almacén</label>
+                        <input type="text" id="editRegAlmacen" required
+                            class="w-full border-2 border-pink-100 rounded-lg p-2 outline-none">
+                    </div>
+                    <div>
+                        <label class="block font-bold mb-1">País</label>
+                        <input type="text" id="editRegPais" required
+                            class="w-full border-2 border-pink-100 rounded-lg p-2 outline-none">
+                    </div>
+                </div>
+                <div class="flex justify-end gap-2 pt-3 border-t border-pink-100">
+                    <button type="button" onclick="cerrarModalEditarRegistro()"
+                        class="btn-oscuro px-4 py-2 uppercase">Cancelar</button>
+                    <button type="submit" class="btn-verde px-5 py-2 uppercase">Guardar Cambios</button>
+                </div>
+            </form>
+        </div>
+    </div>
+
     <div id="modalPapelera" class="hidden fixed inset-0 bg-black/55 z-50 flex items-center justify-center p-4">
         <div class="tarjeta-cenis max-w-5xl w-full max-h-[90vh] overflow-y-auto animar-entrada"
             style="border-left-color: var(--ismerely-oscuro);">
@@ -605,16 +945,15 @@
                 <div>
                     <h3 class="text-lg font-bold m-0">Papelera de Reciclaje</h3>
                     <p class="text-xs text-slate-500 m-0">Los registros eliminados se resguardan aquí en la base de
-                        datos. No se pierden hasta que pulses <strong>Borrar definitivo</strong>.</p>
+                        datos.</p>
                 </div>
                 <div class="flex gap-2">
                     <button type="button" onclick="cargarPapelera()"
                         class="btn-verde px-3 py-1 text-xs">Actualizar</button>
-                    <button type="button" onclick="cerrarModalPapelera()" class="btn-oscuro px-3 py-1 text-xs">✕
-                        Cerrar</button>
+                    <button type="button" onclick="cerrarModalPapelera()"
+                        class="btn-oscuro px-3 py-1 text-xs">Cerrar</button>
                 </div>
             </div>
-
             <div class="overflow-x-auto">
                 <table class="tabla-ismerely text-xs">
                     <thead>
@@ -639,7 +978,41 @@
         </div>
     </div>
 
-    <!-- MODAL PERSONALIZAR ENVÍO DE REPORTE -->
+    <div id="modalAvisoPersonalizado"
+        class="hidden fixed inset-0 bg-black/55 z-50 flex items-center justify-center p-4">
+        <div class="tarjeta-cenis max-w-lg w-full animar-entrada" style="border-left-color: #e6007e;">
+            <div class="flex justify-between items-center border-b border-pink-100 pb-3 mb-4">
+                <div>
+                    <h3 class="text-lg font-bold m-0">Enviar Aviso de Incidencias</h3>
+                    <p class="text-xs text-slate-500 m-0">Edita los destinatarios y el mensaje antes de enviar.</p>
+                </div>
+                <button type="button"
+                    onclick="document.getElementById('modalAvisoPersonalizado').classList.add('hidden')"
+                    class="btn-oscuro px-3 py-1 text-xs">x</button>
+            </div>
+            <form id="formEnviarAvisoPersonalizado" class="space-y-3 text-xs">
+                <div>
+                    <label class="block font-bold mb-1">Correo(s) electrónico(s) destino (separados por coma)</label>
+                    <input type="text" id="avisoCorreoDest" required
+                        placeholder="correo1@ismerely.com, correo2@ismerely.com"
+                        class="w-full border-2 border-pink-100 focus:border-[#e6007e] rounded-lg p-2.5 outline-none">
+                </div>
+                <div>
+                    <label class="block font-bold mb-1">Mensaje del aviso</label>
+                    <textarea id="avisoMensajeInput" rows="6" required
+                        class="w-full border-2 border-pink-100 focus:border-[#e6007e] rounded-lg p-2.5 outline-none"></textarea>
+                </div>
+                <div class="flex justify-end gap-2 pt-3 border-t border-pink-100">
+                    <button type="button"
+                        onclick="document.getElementById('modalAvisoPersonalizado').classList.add('hidden')"
+                        class="btn-oscuro px-4 py-2 uppercase">Cancelar</button>
+                    <button type="submit" id="btnConfirmarAviso" class="btn-rosa px-5 py-2 uppercase">Enviar
+                        Aviso</button>
+                </div>
+            </form>
+        </div>
+    </div>
+
     <div id="modalEnvioReporte" class="hidden fixed inset-0 bg-black/55 z-50 flex items-center justify-center p-4">
         <div class="tarjeta-cenis max-w-lg w-full animar-entrada" style="border-left-color: #e6007e;">
             <div class="flex justify-between items-center border-b border-pink-100 pb-3 mb-4">
@@ -649,14 +1022,13 @@
                         enviar</p>
                 </div>
                 <button type="button" onclick="cerrarModalEnvioReporte()"
-                    class="btn-oscuro px-3 py-1 text-xs">✕</button>
+                    class="btn-oscuro px-3 py-1 text-xs">x</button>
             </div>
 
             <form id="formConfirmarEnvioReporte" class="space-y-3 text-xs">
                 <div>
                     <label class="block font-bold mb-1">Plantilla de correo</label>
-                    <select id="envioPlantillaSelect" onchange="onCambioPlantillaReporte()"
-                        class="w-full border-2 border-pink-100 rounded-lg p-2 bg-white">
+                    <select id="envioPlantillaSelect" onchange="onCambioPlantillaReporte()">
                         <option value="ejecutivo" selected>Plantilla Ejecutivo (Cancelaciones, Cambios y Ventas)
                         </option>
                         <option value="avisos">Plantilla Avisos de Cancelaciones / Incidencias</option>
@@ -704,18 +1076,113 @@
 
     <script src="config.js"></script>
     <script>
-        if (EMAILJS_CONFIG.enabled && window.emailjs && EMAILJS_CONFIG.publicKey) {
+        (function iniciarModalesCorporativos() {
+            function crearDialogoBase({ titulo, mensaje, conCancelar = false, onAceptar, onCancelar }) {
+                const prev = document.getElementById('cenisDialogOverlay');
+                if (prev) prev.remove();
+
+                const texto = String(mensaje || '');
+                const esError = /error|fall[óo]|denegado|no se pudo|atenci[óo]n/i.test(texto);
+                const esExito = /exitos|guardad|enviad|importad|agregad|confirmad|actualizad|✓|¡éxito!/i.test(texto) && !esError;
+                const colorBarra = esError ? '#e11d48' : (esExito ? '#8cc63f' : '#e6007e');
+                const badgeTexto = esError ? 'Aviso del Sistema' : (esExito ? 'Operación Completada' : 'Confirmación CENIS');
+
+                const overlay = document.createElement('div');
+                overlay.id = 'cenisDialogOverlay';
+                overlay.style.cssText = 'position:fixed;inset:0;background:rgba(43,25,38,0.55);backdrop-filter:blur(3px);z-index:99999;display:flex;align-items:center;justify-content:center;padding:16px;';
+
+                overlay.innerHTML = `
+                    <div class="cenis-modal-box" style="background:#fff;border-radius:20px;max-width:440px;width:100%;overflow:hidden;box-shadow:0 20px 50px rgba(43,25,38,0.28);border:1px solid #f7d6e8;">
+                        <div style="height:6px;background:${colorBarra};"></div>
+                        <div style="padding:20px 22px;">
+                            <div style="display:flex;align-items:center;gap:10px;margin-bottom:10px;">
+                                <span style="font-size:11px;font-weight:800;text-transform:uppercase;letter-spacing:.06em;padding:3px 10px;border-radius:999px;background:#fff5fa;color:${colorBarra};border:1px solid #f7d6e8;">${badgeTexto}</span>
+                            </div>
+                            <h3 style="margin:0 0 8px 0;font-size:16px;font-weight:800;color:#2b1926;">${titulo || 'CENIS · Ismerely'}</h3>
+                            <p style="margin:0 0 18px 0;font-size:13px;line-height:1.5;color:#5a4352;white-space:pre-line;">${texto}</p>
+                            <div style="display:flex;justify-content:flex-end;gap:8px;">
+                                ${conCancelar ? '<button type="button" id="cenisDlgCancel" style="padding:9px 16px;border-radius:12px;font-size:12px;font-weight:700;background:#f1f5f9;color:#475569;border:none;cursor:pointer;">Cancelar</button>' : ''}
+                                <button type="button" id="cenisDlgOk" style="padding:9px 18px;border-radius:12px;font-size:12px;font-weight:800;text-transform:uppercase;background:${colorBarra};color:#fff;border:none;cursor:pointer;">Aceptar</button>
+                            </div>
+                        </div>
+                    </div>
+                `;
+                document.body.appendChild(overlay);
+
+                const cerrar = () => overlay.remove();
+                overlay.querySelector('#cenisDlgOk').onclick = () => { cerrar(); if (onAceptar) onAceptar(); };
+                if (conCancelar) {
+                    overlay.querySelector('#cenisDlgCancel').onclick = () => { cerrar(); if (onCancelar) onCancelar(); };
+                }
+            }
+
+            window.cenisAlert = function (msg, titulo = 'Notificación CENIS') {
+                crearDialogoBase({ titulo, mensaje: msg, conCancelar: false });
+            };
+
+            window.cenisConfirm = function (msg, titulo = 'Confirmar Acción') {
+                return new Promise((resolve) => {
+                    crearDialogoBase({
+                        titulo,
+                        mensaje: msg,
+                        conCancelar: true,
+                        onAceptar: () => resolve(true),
+                        onCancelar: () => resolve(false)
+                    });
+                });
+            };
+
+            function aplicarScrollSuperior(contenedor) {
+                if (!contenedor || contenedor.dataset.scrollSyncInit) return;
+                const tabla = contenedor.querySelector('table');
+                if (!tabla) return;
+                contenedor.dataset.scrollSyncInit = '1';
+
+                const topBar = document.createElement('div');
+                topBar.className = 'scroll-sync-top';
+                const inner = document.createElement('div');
+                inner.style.height = '1px';
+                topBar.appendChild(inner);
+                contenedor.parentNode.insertBefore(topBar, contenedor);
+
+                const syncWidth = () => { inner.style.width = tabla.scrollWidth + 'px'; };
+                syncWidth();
+                new ResizeObserver(syncWidth).observe(tabla);
+
+                let lock = false;
+                topBar.addEventListener('scroll', () => {
+                    if (lock) return;
+                    lock = true;
+                    contenedor.scrollLeft = topBar.scrollLeft;
+                    lock = false;
+                });
+                contenedor.addEventListener('scroll', () => {
+                    if (lock) return;
+                    lock = true;
+                    topBar.scrollLeft = contenedor.scrollLeft;
+                    lock = false;
+                });
+            }
+
+            window.addEventListener('DOMContentLoaded', () => {
+                document.querySelectorAll('.overflow-x-auto').forEach(aplicarScrollSuperior);
+                new MutationObserver(() => {
+                    document.querySelectorAll('.overflow-x-auto').forEach(aplicarScrollSuperior);
+                }).observe(document.body, { childList: true, subtree: true });
+            });
+        })();
+
+        if (typeof EMAILJS_CONFIG !== 'undefined' && EMAILJS_CONFIG.enabled && window.emailjs && EMAILJS_CONFIG.publicKey) {
             emailjs.init(EMAILJS_CONFIG.publicKey);
         }
 
         function escaparHtml(valor) {
-            const entidadComilla = '&#' + '39;';
             return String(valor ?? '')
-                .replace(/&/g, '&')
-                .replace(/</g, '<')
-                .replace(/>/g, '>')
-                .replace(/"/g, '"')
-                .replace(/\x27/g, entidadComilla);
+                .replace(/&/g, '&amp;')
+                .replace(/</g, '&lt;')
+                .replace(/>/g, '&gt;')
+                .replace(/"/g, '&quot;')
+                .replace(/'/g, '&#39;');
         }
 
         function montoSeguro(valor) {
@@ -736,11 +1203,21 @@
             if (directo) return directo;
             const inpVales = document.getElementById('remitenteTrabajoInput')?.value?.trim();
             if (inpVales) return inpVales;
-            if (EMAILJS_CONFIG.remitenteTrabajo) return EMAILJS_CONFIG.remitenteTrabajo.trim();
+            if (typeof EMAILJS_CONFIG !== 'undefined' && EMAILJS_CONFIG.remitenteTrabajo) return EMAILJS_CONFIG.remitenteTrabajo.trim();
             return correoAdminActual || '';
         }
 
-        // Envío vía Supabase Edge Function con respaldo EmailJS y mailto
+        function coincideAreaVale(areaRegistro, filtroSeleccionado) {
+            if (!filtroSeleccionado || filtroSeleccionado === 'ALL') return true;
+            const reg = String(areaRegistro || '').trim().toLowerCase();
+            const fil = String(filtroSeleccionado || '').trim().toLowerCase();
+            if (reg === fil) return true;
+            if (fil.includes('validaci') && reg.includes('call center') && reg.includes('experiencia')) return true;
+            if (fil === 'call center' && (reg.includes('call center') || reg.includes('validación'))) return true;
+            if (fil === 'experiencia' && (reg.includes('experiencia') || reg.includes('validación'))) return true;
+            return false;
+        }
+
         async function enviarCorreoConPlantilla(tipoPlantilla, { destinatarios, nombre, periodo, contenido, remitenteManual = '', meta = {} }) {
             const cfg = typeof obtenerConfigPlantillaEmail === 'function'
                 ? obtenerConfigPlantillaEmail(tipoPlantilla)
@@ -753,7 +1230,7 @@
 
             const listaDest = Array.isArray(destinatarios) && destinatarios.length
                 ? destinatarios
-                : cfg.destinatariosDefault;
+                : (cfg.destinatariosDefault || []);
 
             if (!listaDest || !listaDest.length) {
                 throw new Error('No se especificó ningún correo electrónico destino.');
@@ -785,7 +1262,6 @@
                     if (!error && data && data.ok !== false) {
                         return { modo: 'supabase', enviados: listaDest.length };
                     }
-                    console.warn('Edge Function no disponible o respondió error, usando respaldo:', error || data);
                 } catch (fnErr) {
                     console.warn('Fallo invocando Edge Function de correo, usando respaldo:', fnErr);
                 }
@@ -822,21 +1298,52 @@
             btn.innerText = esPass ? 'Ocultar' : 'Mostrar';
         }
 
-        function esCorreoAdmin(email) {
-            if (!email) return false;
-            return ADMIN_EMAILS.map(e => e.trim().toLowerCase()).includes(email.trim().toLowerCase());
+        let tablaActual = 'cenis_cancelaciones';
+        let correoAdminActual = '';
+        let registrosCargados = [];
+        let registrosFiltrados = [];
+        let indiceModalActual = 0;
+        let registrosPapelera = [];
+        let listaValesCargados = [];
+        let subiendoExcel = false;
+        let procesandoAccionAdmin = false;
+        let adminCharts = {};
+        let cierreSesionManual = false;
+        let ultimaValidacionAdmin = { email: '', ts: 0 };
+
+        async function obtenerSesionConReintento() {
+            const { data: { session } } = await supabaseClient.auth.getSession();
+            if (session?.user?.email) return session;
+            await new Promise(r => setTimeout(r, 350));
+            const retry = await supabaseClient.auth.getSession();
+            return retry?.data?.session || null;
         }
 
         async function verificarSesionAutorizada() {
-            const { data: { session } } = await supabaseClient.auth.getSession();
-            const email = session?.user?.email || '';
-            if (!session) return false;
-            const acceso = await obtenerEstadoAccesoUsuario(email);
-            if (!acceso.permitido || acceso.rol !== ROLES_CENIS.ADMINISTRADOR) {
-                return false;
+            const session = await obtenerSesionConReintento();
+            const email = String(session?.user?.email || '').trim().toLowerCase();
+            if (!session || !email) return false;
+
+            if (
+                ultimaValidacionAdmin.email === email &&
+                Date.now() - ultimaValidacionAdmin.ts < 60000
+            ) {
+                correoAdminActual = email;
+                return true;
             }
-            correoAdminActual = email;
-            return true;
+
+            try {
+                const acceso = await obtenerEstadoAccesoUsuario(email);
+                if (acceso?.permitido && acceso?.rol === ROLES_CENIS.ADMINISTRADOR) {
+                    correoAdminActual = email;
+                    ultimaValidacionAdmin = { email, ts: Date.now() };
+                    return true;
+                }
+                if (correoAdminActual === email) return true;
+                return false;
+            } catch (_) {
+                return correoAdminActual === email;
+            }
         }
 
         const NOMBRES_SECCIONES = {
@@ -848,17 +1355,6 @@
             'sec-excel': 'Importar / Exportar Excel',
             'sec-historial': 'Historial'
         };
-
-        let tablaActual = 'cenis_cancelaciones';
-        let correoAdminActual = '';
-        let registrosCargados = [];
-        let registrosFiltrados = [];
-        let indiceModalActual = 0;
-        let registrosPapelera = [];
-        let listaValesCargados = [];
-        let subiendoExcel = false;
-        let procesandoAccionAdmin = false;
-        let adminCharts = {};
 
         function mostrarSeccionAdmin(idSeccion) {
             if (!NOMBRES_SECCIONES[idSeccion]) return;
@@ -908,12 +1404,21 @@
             return tabla;
         }
 
-        // ==========================================
-        // USUARIOS, ROLES Y AUTORIZACIÓN (SIN BORRAR)
-        // ==========================================
+        async function cargarValesCenis() {
+            if (!(await verificarSesionAutorizada())) return;
+            const { data, error } = await supabaseClient
+                .from('cenis_vales')
+                .select('*')
+                .order('fecha_registro_servidor', { ascending: false })
+                .limit(300);
+            if (error) return cenisAlert('Error al cargar vales: ' + error.message);
+            listaValesCargados = data || [];
+            renderTablaValesAdmin();
+        }
+
         async function renderListaUsuarios() {
             const cont = document.getElementById('listaUsuariosOperadores');
-            if (!cont) return;
+            if (!cont || typeof listarPerfilesUsuarios !== 'function') return;
             const usuarios = await listarPerfilesUsuarios();
             if (!usuarios.length) {
                 cont.innerHTML = '<p class="text-slate-400 m-0">No hay usuarios registrados aún.</p>';
@@ -955,8 +1460,8 @@
                 `;
             }).join('');
 
-            if (typeof estilizarSelectsIsmerely === 'function') {
-                estilizarSelectsIsmerely(cont);
+            if (typeof inicializarComponentesIsmerely === 'function') {
+                inicializarComponentesIsmerely(cont);
             }
         }
 
@@ -965,11 +1470,7 @@
             const usuarios = await listarPerfilesUsuarios();
             const target = usuarios[idx];
             if (!target) return;
-            await upsertPerfilUsuario({
-                email: target.email,
-                rol: nuevoRol,
-                autorizado: target.autorizado !== false
-            });
+            await upsertPerfilUsuario({ email: target.email, rol: nuevoRol, autorizado: target.autorizado !== false });
             await renderListaUsuarios();
         }
 
@@ -979,22 +1480,16 @@
             const target = usuarios[idx];
             if (!target) return;
             const nuevoEstado = !(target.autorizado !== false);
-            await upsertPerfilUsuario({
-                email: target.email,
-                rol: target.rol,
-                autorizado: nuevoEstado
-            });
+            await upsertPerfilUsuario({ email: target.email, rol: target.rol, autorizado: nuevoEstado });
             await renderListaUsuarios();
             const msg = document.getElementById('msgUsuario');
             if (msg) {
                 msg.className = 'text-xs mt-2 font-semibold text-[#2b1926]';
+                msg.classList.remove('hidden');
                 msg.innerText = `${target.email} ahora está ${nuevoEstado ? 'AUTORIZADO' : 'NO AUTORIZADO'} para ingresar.`;
             }
         }
 
-        // ==========================================
-        // FORMAS DE PAGO (AGREGAR / BORRAR / ACTIVAR POR ALMACÉN)
-        // ==========================================
         function renderFormasPagoGlobales() {
             const cont = document.getElementById('listaFormasPagoGlobales');
             if (!cont) return;
@@ -1003,7 +1498,7 @@
                 <span class="inline-flex items-center gap-1.5 bg-[#fdf9fb] border border-pink-200 rounded-full px-3 py-1 font-semibold text-[#2b1926]">
                     <span>${escaparHtml(fp)}</span>
                     <button type="button" onclick="borrarFormaPagoGlobal('${escaparHtml(fp)}')" title="Borrar forma de pago"
-                        class="text-rose-600 font-black hover:text-rose-800">✕</button>
+                        class="text-rose-600 font-black hover:text-rose-800">x</button>
                 </span>
             `).join('');
         }
@@ -1012,22 +1507,23 @@
             if (!(await verificarSesionAutorizada())) return;
             const inp = document.getElementById('nuevaFormaPagoInput');
             const nombre = String(inp?.value || '').trim().toUpperCase();
-            if (!nombre) return alert('Escribe el nombre de la nueva forma de pago.');
+            if (!nombre) return cenisAlert('Escribe el nombre de la nueva forma de pago.');
 
-            const actualizada = guardarFormasPagoGlobales([...CATALOGOS.formasPagoDefault, nombre]);
+            guardarFormasPagoGlobales([...CATALOGOS.formasPagoDefault, nombre]);
             inp.value = '';
             renderFormasPagoGlobales();
             renderBoxesFormasPagoAlmacen();
             cargarCfgAlmacen();
-            alert(`Forma de pago "${nombre}" agregada (${actualizada.length} activas en catálogo).`);
+            cenisAlert(`Forma de pago "${nombre}" agregada (${CATALOGOS.formasPagoDefault.length} activas en catálogo).`);
         }
 
         async function borrarFormaPagoGlobal(nombre) {
             if (!(await verificarSesionAutorizada())) return;
             if (CATALOGOS.formasPagoDefault.length <= 1) {
-                return alert('Debe quedar al menos una forma de pago en el catálogo.');
+                return cenisAlert('Debe quedar al menos una forma de pago en el catálogo.');
             }
-            if (!confirm(`¿Borrar la forma de pago "${nombre}" del catálogo general?`)) return;
+            const ok = await cenisConfirm(`¿Borrar la forma de pago "${nombre}" del catálogo general?`, 'Eliminar Forma de Pago');
+            if (!ok) return;
             const filtradas = CATALOGOS.formasPagoDefault.filter(x => x !== nombre);
             guardarFormasPagoGlobales(filtradas);
             renderFormasPagoGlobales();
@@ -1036,9 +1532,12 @@
         }
 
         const todosAlmacenes = [...CATALOGOS.almacenes.Nacional, ...CATALOGOS.almacenes.Extranjero].filter(a => a.nombre);
-        document.getElementById('cfgAlmacenSelect').innerHTML = todosAlmacenes
-            .map(a => `<option value="${escaparHtml(a.nombre)}">${escaparHtml(a.nombre)} (${escaparHtml(a.pais)})</option>`)
-            .join('');
+        const cfgAlmacenSel = document.getElementById('cfgAlmacenSelect');
+        if (cfgAlmacenSel) {
+            cfgAlmacenSel.innerHTML = todosAlmacenes
+                .map(a => `<option value="${escaparHtml(a.nombre)}">${escaparHtml(a.nombre)} (${escaparHtml(a.pais)})</option>`)
+                .join('');
+        }
 
         function renderBoxesFormasPagoAlmacen() {
             const box = document.getElementById('cfgFormasPagoBoxes');
@@ -1051,9 +1550,12 @@
         renderBoxesFormasPagoAlmacen();
 
         function cargarCfgAlmacen() {
-            const nombreSel = document.getElementById('cfgAlmacenSelect').value;
+            const selAlm = document.getElementById('cfgAlmacenSelect');
+            const inpLim = document.getElementById('cfgLimiteCancel');
+            if (!selAlm || !inpLim) return;
+            const nombreSel = selAlm.value;
             const obj = todosAlmacenes.find(a => a.nombre === nombreSel);
-            document.getElementById('cfgLimiteCancel').value = obj?.limiteCancelaciones || 0;
+            inpLim.value = obj?.limiteCancelaciones || 0;
             const habilitadas = obj?.formasPago || CATALOGOS.formasPagoDefault;
             document.querySelectorAll('.chk-fp').forEach(chk => {
                 chk.checked = habilitadas.includes(chk.value);
@@ -1062,9 +1564,12 @@
 
         async function guardarCfgAlmacen() {
             if (!(await verificarSesionAutorizada())) return;
-            const nombreSel = document.getElementById('cfgAlmacenSelect').value;
-            const limite = Math.max(0, parseInt(document.getElementById('cfgLimiteCancel').value, 10) || 0);
-            document.getElementById('cfgLimiteCancel').value = limite;
+            const selAlm = document.getElementById('cfgAlmacenSelect');
+            const inpLim = document.getElementById('cfgLimiteCancel');
+            if (!selAlm || !inpLim) return;
+            const nombreSel = selAlm.value;
+            const limite = Math.max(0, parseInt(inpLim.value, 10) || 0);
+            inpLim.value = limite;
             const seleccionadas = Array.from(document.querySelectorAll('.chk-fp:checked')).map(c => c.value);
 
             const obj = todosAlmacenes.find(a => a.nombre === nombreSel);
@@ -1077,23 +1582,41 @@
             saved[nombreSel] = { limiteCancelaciones: limite, formasPago: seleccionadas };
             localStorage.setItem('cenis_almacenes_config', JSON.stringify(saved));
 
-            document.getElementById('msgCfgAlmacen').innerText = 'Guardado ✓';
+            const msg = document.getElementById('msgCfgAlmacen');
+            if (msg) msg.innerText = 'Guardado ✓';
         }
 
         cargarCfgAlmacen();
 
         async function validarYMostrarAdmin(email) {
             const errBox = document.getElementById('loginErrorMsg');
-            const acceso = await obtenerEstadoAccesoUsuario(email);
-            if (!acceso.permitido || acceso.rol !== ROLES_CENIS.ADMINISTRADOR) {
-                await supabaseClient.auth.signOut();
-                errBox.innerText = acceso.motivo || 'Acceso denegado: este usuario no tiene permisos de administrador.';
-                errBox.classList.remove('hidden');
+            const cleanEmail = String(email || '').trim().toLowerCase();
+            let acceso = null;
+            try {
+                acceso = await obtenerEstadoAccesoUsuario(cleanEmail);
+            } catch (err) {
+                console.warn('Error temporal consultando perfil:', err);
+                if (errBox) {
+                    errBox.innerText = 'Error temporal validando permisos: ' + (err?.message || err);
+                    errBox.classList.remove('hidden');
+                }
                 return;
             }
-            errBox.classList.add('hidden');
-            correoAdminActual = email;
-            document.getElementById('adminUserLabel').innerText = 'Administrador activo: ' + email;
+
+            if (acceso && (!acceso.permitido || acceso.rol !== ROLES_CENIS.ADMINISTRADOR)) {
+                cierreSesionManual = true;
+                await supabaseClient.auth.signOut();
+                if (errBox) {
+                    errBox.innerText = acceso.motivo || 'Acceso denegado: este usuario no tiene permisos de administrador.';
+                    errBox.classList.remove('hidden');
+                }
+                return;
+            }
+
+            if (errBox) errBox.classList.add('hidden');
+            correoAdminActual = cleanEmail;
+            ultimaValidacionAdmin = { email: cleanEmail, ts: Date.now() };
+            document.getElementById('adminUserLabel').innerText = 'Administrador activo: ' + cleanEmail;
             document.getElementById('loginView').classList.add('hidden');
             document.getElementById('adminView').classList.remove('hidden');
 
@@ -1112,16 +1635,45 @@
             mostrarSeccionAdmin('sec-avisos');
         }
 
-        supabaseClient.auth.getSession().then(({ data: { session } }) => {
+        obtenerSesionConReintento().then((session) => {
             if (session?.user?.email) {
                 validarYMostrarAdmin(session.user.email);
             }
         });
 
+        supabaseClient.auth.onAuthStateChange((event, session) => {
+            if (event === 'SIGNED_OUT') {
+                if (!cierreSesionManual) return;
+                ultimaValidacionAdmin = { email: '', ts: 0 };
+                correoAdminActual = '';
+                document.getElementById('adminView')?.classList.add('hidden');
+                document.getElementById('loginView')?.classList.remove('hidden');
+                return;
+            }
+            if ((event === 'SIGNED_IN' || event === 'TOKEN_REFRESHED' || event === 'INITIAL_SESSION') && session?.user?.email) {
+                cierreSesionManual = false;
+                const adminVisible = !document.getElementById('adminView')?.classList.contains('hidden');
+                if (!adminVisible) {
+                    validarYMostrarAdmin(session.user.email);
+                } else {
+                    ultimaValidacionAdmin = { email: session.user.email.toLowerCase(), ts: Date.now() };
+                }
+            }
+        });
+
+        async function logout() {
+            cierreSesionManual = true;
+            ultimaValidacionAdmin = { email: '', ts: 0 };
+            await supabaseClient.auth.signOut();
+            location.reload();
+        }
+
         document.getElementById('loginForm').addEventListener('submit', async (e) => {
             e.preventDefault();
             const btnLogin = document.getElementById('btnLoginSubmit');
+            const errBox = document.getElementById('loginErrorMsg');
             if (btnLogin?.disabled) return;
+            if (errBox) errBox.classList.add('hidden');
             if (btnLogin) {
                 btnLogin.disabled = true;
                 btnLogin.innerText = 'Verificando...';
@@ -1132,11 +1684,17 @@
                 const password = document.getElementById('adminPass').value;
                 const { data, error } = await supabaseClient.auth.signInWithPassword({ email, password });
                 if (error) {
-                    const errBox = document.getElementById('loginErrorMsg');
-                    errBox.innerText = 'Error de acceso: ' + error.message;
+                    if (errBox) {
+                        errBox.innerText = 'Error de acceso: ' + error.message;
+                        errBox.classList.remove('hidden');
+                    }
+                    return;
+                }
+                await validarYMostrarAdmin(data.user.email);
+            } catch (err) {
+                if (errBox) {
+                    errBox.innerText = 'Error inesperado al iniciar sesión: ' + (err?.message || err);
                     errBox.classList.remove('hidden');
-                } else {
-                    await validarYMostrarAdmin(data.user.email);
                 }
             } finally {
                 if (btnLogin) {
@@ -1146,7 +1704,7 @@
             }
         });
 
-        document.getElementById('formNuevoUsuario').addEventListener('submit', async (e) => {
+        document.getElementById('formNuevoUsuario')?.addEventListener('submit', async (e) => {
             e.preventDefault();
             if (!(await verificarSesionAutorizada())) return;
 
@@ -1157,91 +1715,163 @@
             const msg = document.getElementById('msgUsuario');
 
             if (password && password.length < 6) {
-                msg.className = 'text-xs mt-2 font-semibold text-rose-600';
-                msg.innerText = 'La contraseña debe tener al menos 6 caracteres (o déjala vacía si ya existe en Auth).';
+                if (msg) {
+                    msg.className = 'text-xs mt-2 font-semibold text-rose-600';
+                    msg.classList.remove('hidden');
+                    msg.innerText = 'La contraseña debe tener al menos 6 caracteres (o déjala vacía si ya existe en Auth).';
+                }
                 return;
             }
 
             if (password) {
                 const { error } = await supabaseClient.auth.signUp({ email, password });
                 if (error && !String(error.message || '').toLowerCase().includes('already')) {
-                    msg.className = 'text-xs mt-2 font-semibold text-rose-600';
-                    msg.innerText = 'Error en Auth al crear usuario: ' + error.message;
+                    if (msg) {
+                        msg.className = 'text-xs mt-2 font-semibold text-rose-600';
+                        msg.classList.remove('hidden');
+                        msg.innerText = 'Error en Auth al crear usuario: ' + error.message;
+                    }
                     return;
                 }
             }
 
-            const resPerfil = await upsertPerfilUsuario({ email, rol, autorizado });
+            await upsertPerfilUsuario({ email, rol, autorizado });
             await renderListaUsuarios();
             e.target.reset();
             document.getElementById('nuevoUsuarioAutorizado').checked = true;
 
-            msg.className = 'text-xs mt-2 font-semibold text-emerald-700';
-            msg.innerText = `Usuario ${email} guardado con rol "${rol}" (${autorizado ? 'Autorizado' : 'No Autorizado'}).` +
-                (resPerfil.warning ? ' [Nota: crea la tabla cenis_perfiles_usuarios en Supabase para sincronizar entre equipos]' : '');
+            if (msg) {
+                msg.className = 'text-xs mt-2 font-semibold text-emerald-700';
+                msg.classList.remove('hidden');
+                msg.innerText = `Usuario ${email} guardado correctamente con rol ${rol}.`;
+            }
         });
 
-        async function logout() {
-            if (typeof cerrarCalendarioIsmerelyActivo === 'function') {
-                cerrarCalendarioIsmerelyActivo();
-            }
-            await supabaseClient.auth.signOut();
-            location.reload();
+        function limpiarFiltroFechaValesAdmin() {
+            const inp = document.getElementById('buscadorFechaValesAdmin');
+            if (inp) inp.value = '';
+            renderTablaValesAdmin();
         }
 
-        // ==========================================
-        // CONFIRMACIÓN DE VALES (1 CORREO POR VALE Y POR EQUIPO)
-        // ==========================================
-        async function cargarValesCenis() {
-            if (!(await verificarSesionAutorizada())) return;
+        function renderTablaValesAdmin() {
             const tbody = document.getElementById('tablaValesBody');
             if (!tbody) return;
-
             const areaFiltro = document.getElementById('filtroAreaValesAdmin')?.value || 'ALL';
-            let query = supabaseClient
-                .from('cenis_vales')
-                .select('*')
-                .order('fecha_registro_servidor', { ascending: false })
-                .limit(250);
+            const texto = (document.getElementById('buscadorValesAdmin')?.value || '').trim().toLowerCase();
+            const fechaFiltro = document.getElementById('buscadorFechaValesAdmin')?.value || '';
+            const estadoFiltro = document.getElementById('filtroEstadoValesAdmin')?.value || 'ALL';
 
-            if (areaFiltro !== 'ALL') {
-                query = query.eq('area_origen', areaFiltro);
-            }
+            const filtrados = listaValesCargados.filter(v => {
+                if (!coincideAreaVale(v.area_origen, areaFiltro)) return false;
 
-            const { data, error } = await query;
+                const confirmado = Boolean(v.notificado) || v.estatus === 'CONFIRMADO' || v.estatus === 'VALIDADO_ENVIADO';
+                if (estadoFiltro === 'PENDIENTE' && confirmado) return false;
+                if (estadoFiltro === 'CONFIRMADO' && !confirmado) return false;
 
-            if (error) {
-                tbody.innerHTML = `<tr><td colspan="9" class="text-center text-rose-600 py-4">Error al cargar vales: ${escaparHtml(error.message)}</td></tr>`;
+                if (fechaFiltro && String(v.fecha || '').slice(0, 10) !== fechaFiltro) return false;
+
+                if (!texto) return true;
+                const bolsa = [
+                    v.folio_sistema,
+                    v.codigo_vale,
+                    v.no_vale,
+                    v.id_embajador,
+                    v.nombre_embajador,
+                    v.correo_envio,
+                    v.asunto,
+                    v.factura_aplicada,
+                    v.factura_usada,
+                    v.folio_solicitud,
+                    v.registrado_por,
+                    v.area_origen
+                ].filter(Boolean).join(' ').toLowerCase();
+
+                return bolsa.includes(texto);
+            });
+
+            if (!filtrados.length) {
+                tbody.innerHTML = `<tr><td colspan="10" class="text-center text-slate-400 py-4">No hay vales registrados para el filtro seleccionado.</td></tr>`;
                 return;
             }
 
-            listaValesCargados = data || [];
-            if (!listaValesCargados.length) {
-                tbody.innerHTML = `<tr><td colspan="9" class="text-center text-slate-400 py-4">No hay vales registrados para el filtro seleccionado.</td></tr>`;
-                return;
-            }
-
-            tbody.innerHTML = listaValesCargados.map((v, idx) => {
-                const estadoBadge = v.notificado
+            tbody.innerHTML = filtrados.map((v) => {
+                const confirmado = Boolean(v.notificado) || v.estatus === 'CONFIRMADO' || v.estatus === 'VALIDADO_ENVIADO';
+                const estadoBadge = confirmado
                     ? `<span class="px-2 py-0.5 rounded-full bg-emerald-100 text-emerald-800 font-bold">Confirmado / Enviado</span>`
                     : `<span class="px-2 py-0.5 rounded-full bg-amber-100 text-amber-800 font-bold">Pendiente Confirmación</span>`;
 
+                const areaActual = v.area_origen || 'Validación (Call Center y Experiencia)';
+
                 return `
-                    <tr>
-                        <td><input type="checkbox" class="chk-vale-envio accent-[#e6007e]" value="${idx}" ${!v.notificado ? 'checked' : ''}></td>
-                        <td>${escaparHtml(v.fecha || '-')}</td>
-                        <td class="font-semibold">${escaparHtml(v.area_origen || 'Call Center y Experiencia')}</td>
-                        <td class="font-bold">${escaparHtml(v.codigo_vale || v.no_vale || '-')}</td>
-                        <td>${escaparHtml(v.nombre_embajador || v.id_embajador || '-')}</td>
-                        <td><span class="badge-monto">$${montoSeguro(v.monto).toFixed(2)}</span></td>
-                        <td class="max-w-[220px] truncate" title="${escaparHtml(v.correo_envio || '')}">${escaparHtml(v.correo_envio || '-')}</td>
-                        <td>${estadoBadge}</td>
-                        <td class="text-right whitespace-nowrap">
-                            <button type="button" onclick="notificarValeIndividual(${idx})" class="text-[#e6007e] font-bold hover:underline">Confirmar Vale</button>
-                        </td>
-                    </tr>
-                `;
+                <tr>
+                    <td><input type="checkbox" class="chk-vale-envio accent-[#e6007e]" value="${escaparHtml(v.id)}" ${!confirmado ? 'checked' : ''}></td>
+                    <td class="font-black text-[#e6007e]">#${escaparHtml(v.folio_sistema ?? '-')}</td>
+                    <td class="whitespace-nowrap">${escaparHtml(v.fecha || '-')}</td>
+                    <td class="min-w-[190px]">
+                        <select onchange="reclasificarAreaVale('${escaparHtml(v.id)}', this.value)">
+                            <option value="Validación (Call Center y Experiencia)" ${areaActual.includes('Validación') || (areaActual.includes('Call') && areaActual.includes('Exp')) ? 'selected' : ''}>Validación (CC y Exp.)</option>
+                            <option value="Call Center" ${areaActual === 'Call Center' ? 'selected' : ''}>Call Center</option>
+                            <option value="Experiencia" ${areaActual === 'Experiencia' ? 'selected' : ''}>Experiencia</option>
+                        </select>
+                    </td>
+                    <td class="font-bold whitespace-nowrap">${escaparHtml(v.codigo_vale || v.no_vale || '-')}</td>
+                    <td>${escaparHtml(v.nombre_embajador || v.id_embajador || '-')}</td>
+                    <td><span class="badge-monto">$${montoSeguro(v.monto).toFixed(2)}</span></td>
+                    <td class="max-w-[200px] truncate" title="${escaparHtml(v.correo_envio || '')}">${escaparHtml(v.correo_envio || '-')}</td>
+                    <td>${estadoBadge}</td>
+                    <td class="text-right whitespace-nowrap space-x-1.5">
+                        <button type="button" onclick="verDetalleCompletoVale('${escaparHtml(v.id)}')" class="btn-oscuro px-2.5 py-1 text-[11px] uppercase">Detalle</button>
+                        <button type="button" onclick="notificarValePorId('${escaparHtml(v.id)}')" class="btn-verde px-2.5 py-1 text-[11px] uppercase">${confirmado ? 'Reenviar' : 'Confirmar'}</button>
+                    </td>
+                </tr>
+            `;
             }).join('');
+
+            if (typeof inicializarComponentesIsmerely === 'function') {
+                inicializarComponentesIsmerely(tbody);
+            }
+        }
+
+        async function reclasificarAreaVale(id, nuevaArea) {
+            if (!(await verificarSesionAutorizada())) return;
+            const { error } = await supabaseClient.from('cenis_vales').update({ area_origen: nuevaArea }).eq('id', id);
+            if (error) return cenisAlert('Error al reclasificar equipo: ' + error.message);
+            const obj = listaValesCargados.find(x => String(x.id) === String(id));
+            if (obj) obj.area_origen = nuevaArea;
+            renderTablaValesAdmin();
+        }
+
+        function verDetalleCompletoVale(id) {
+            const v = listaValesCargados.find(x => String(x.id) === String(id));
+            if (!v) return cenisAlert('No se encontró el detalle del vale.');
+
+            document.getElementById('tituloModalDetalleVale').innerText =
+                `Vale ${v.codigo_vale || v.no_vale || '-'} · Folio Sistema #${v.folio_sistema ?? '-'}`;
+            document.getElementById('subtituloModalDetalleVale').innerText =
+                `Equipo: ${v.area_origen || '-'} · Registrado por: ${v.registrado_por || '-'}`;
+
+            const campos = [
+                ['Fecha', v.fecha],
+                ['Tipo de Solicitud', v.tipo_solicitud],
+                ['Entrega de Vale', v.entrega_vale],
+                ['No. Vale', v.no_vale],
+                ['Código Vale', v.codigo_vale],
+                ['Monto', `$${montoSeguro(v.monto).toFixed(2)}`],
+                ['ID Embajador', v.id_embajador],
+                ['Nombre Embajador', v.nombre_embajador],
+                ['Correo Envío', v.correo_envio],
+                ['Estatus', v.notificado ? 'CONFIRMADO / ENVIADO' : (v.estatus || 'PENDIENTE')],
+                ['Observaciones', v.observaciones]
+            ];
+
+            document.getElementById('cuerpoModalDetalleVale').innerHTML = campos.map(([label, val]) => `
+                <div class="bg-[#fdf9fb] border border-pink-100 rounded-xl p-2.5">
+                    <p class="text-[10px] font-bold uppercase text-[#7a5c70] m-0">${escaparHtml(label)}</p>
+                    <p class="font-semibold text-[#2b1926] mt-0.5 mb-0 break-words">${escaparHtml(val || '—')}</p>
+                </div>
+            `).join('');
+
+            document.getElementById('modalDetalleVale').classList.remove('hidden');
         }
 
         document.getElementById('formRegistrarVale')?.addEventListener('submit', async (e) => {
@@ -1255,10 +1885,15 @@
             const correos = document.getElementById('valeCorreos').value.trim();
 
             if (!codigo || !correos) {
-                return alert('Ingresa el código/número de vale y al menos un correo destino.');
+                return cenisAlert('Ingresa el código/número de vale y al menos un correo destino.');
             }
 
+            const folioSistema = typeof obtenerSiguienteFolioSistemaVale === 'function'
+                ? await obtenerSiguienteFolioSistemaVale()
+                : null;
+
             const { error } = await supabaseClient.from('cenis_vales').insert([{
+                folio_sistema: folioSistema,
                 fecha: new Date().toISOString().split('T')[0],
                 fecha_registro_servidor: new Date().toISOString(),
                 registrado_por: correoAdminActual || 'Administrador',
@@ -1273,10 +1908,11 @@
             }]);
 
             if (error) {
-                alert('Error al guardar vale: ' + error.message);
+                cenisAlert('Error al guardar vale: ' + error.message);
             } else {
                 e.target.reset();
                 document.getElementById('valeMonto').value = '0';
+                cenisAlert(`Vale "${codigo}" registrado exitosamente.`);
                 await cargarValesCenis();
             }
         });
@@ -1287,7 +1923,7 @@
                 throw new Error(`El vale ${vale.codigo_vale || vale.no_vale || ''} no tiene correos válidos.`);
             }
 
-            const area = vale.area_origen || 'Call Center y Experiencia';
+            const area = vale.area_origen || 'Validación (Call Center y Experiencia)';
             const tipoPlantillaVale = obtenerPlantillaValePorArea(area);
             const codigo = vale.codigo_vale || vale.no_vale || '-';
             const embajador = vale.nombre_embajador || vale.id_embajador || '-';
@@ -1307,12 +1943,7 @@
                 nombre: vale.nombre_embajador || `Equipo ${area}`,
                 periodo: `${area} · Vale ${codigo}`,
                 contenido: resumenVale,
-                meta: {
-                    equipo_vales: area,
-                    codigo_vale: codigo,
-                    embajador,
-                    monto: montoFormateado
-                }
+                meta: { equipo_vales: area, codigo_vale: codigo, embajador, monto: montoFormateado }
             });
 
             await supabaseClient
@@ -1326,19 +1957,19 @@
                 .eq('id', vale.id);
         }
 
-        async function notificarValeIndividual(idx) {
+        async function notificarValePorId(id) {
             if (procesandoAccionAdmin) return;
             if (!(await verificarSesionAutorizada())) return;
-            const vale = listaValesCargados[idx];
+            const vale = listaValesCargados.find(v => String(v.id) === String(id));
             if (!vale) return;
 
             procesandoAccionAdmin = true;
             try {
                 await despacharNotificacionVale(vale);
-                alert(`Correo de confirmación enviado para el vale ${vale.codigo_vale || vale.no_vale || ''} (${vale.area_origen || ''}).`);
+                cenisAlert(`Correo de confirmación enviado para el vale ${vale.codigo_vale || vale.no_vale || ''}.`);
                 await cargarValesCenis();
             } catch (err) {
-                alert('Error al confirmar vale: ' + err.message);
+                cenisAlert('Error al confirmar vale: ' + err.message);
             } finally {
                 procesandoAccionAdmin = false;
             }
@@ -1349,13 +1980,16 @@
             if (!(await verificarSesionAutorizada())) return;
 
             const checks = Array.from(document.querySelectorAll('.chk-vale-envio:checked'));
-            const seleccionados = checks.map(c => listaValesCargados[Number(c.value)]).filter(Boolean);
+            const seleccionados = checks
+                .map(c => listaValesCargados.find(v => String(v.id) === String(c.value)))
+                .filter(Boolean);
 
             if (!seleccionados.length) {
-                return alert('Marca al menos un vale en la tabla para enviar su confirmación individual.');
+                return cenisAlert('Marca al menos un vale en la tabla para enviar su confirmación individual.');
             }
 
-            if (!confirm(`¿Enviar 1 correo de confirmación por cada uno de los ${seleccionados.length} vale(s) seleccionado(s)?`)) return;
+            const ok = await cenisConfirm(`¿Enviar 1 correo de confirmación por cada uno de los ${seleccionados.length} vale(s) seleccionado(s)?`, 'Confirmar Envío de Vales');
+            if (!ok) return;
 
             procesandoAccionAdmin = true;
             let enviados = 0;
@@ -1364,19 +1998,16 @@
                     await despacharNotificacionVale(v);
                     enviados++;
                 }
-                alert(`Se enviaron ${enviados} correo(s) de confirmación (uno por vale y según su equipo).`);
+                cenisAlert(`Se enviaron ${enviados} correo(s) de confirmación.`);
                 await cargarValesCenis();
             } catch (err) {
-                alert(`Se enviaron ${enviados} antes de un error: ${err.message}`);
+                cenisAlert(`Se enviaron ${enviados} antes de un error: ${err.message}`);
                 await cargarValesCenis();
             } finally {
                 procesandoAccionAdmin = false;
             }
         }
 
-        // ==========================================
-        // GRÁFICAS EN PANEL ADMINISTRADOR
-        // ==========================================
         async function cargarGraficasAdmin() {
             if (!(await verificarSesionAutorizada())) return;
             const fIni = document.getElementById('grafFechaInicio')?.value || '';
@@ -1438,9 +2069,6 @@
             });
         }
 
-        // ==========================================
-        // REPORTES EJECUTIVOS (RESUMEN DE TODO MENOS VALES)
-        // ==========================================
         let repAlmacenesSeleccionados = new Set();
 
         function renderOpcionesRepMultiAlmacenes() {
@@ -1450,11 +2078,11 @@
                 const checked = repAlmacenesSeleccionados.has(a.nombre);
                 const nomSafe = escaparHtml(a.nombre);
                 return `
-                    <label class="chip-opcion ${checked ? 'seleccionado' : ''}">
-                        <input type="checkbox" value="${nomSafe}" ${checked ? 'checked' : ''} onchange="onToggleRepAlmacen(this)">
-                        <span class="truncate" title="${nomSafe}">${nomSafe}</span>
-                    </label>
-                `;
+                <label class="chip-opcion ${checked ? 'seleccionado' : ''}">
+                    <input type="checkbox" value="${nomSafe}" ${checked ? 'checked' : ''} onchange="onToggleRepAlmacen(this)">
+                    <span class="truncate" title="${nomSafe}">${nomSafe}</span>
+                </label>
+            `;
             }).join('');
             actualizarEtiquetaRepAlmacenes();
         }
@@ -1485,11 +2113,8 @@
         }
 
         function seleccionarTodosRepAlmacenes(marcar) {
-            if (marcar) {
-                todosAlmacenes.forEach(a => repAlmacenesSeleccionados.add(a.nombre));
-            } else {
-                repAlmacenesSeleccionados.clear();
-            }
+            if (marcar) todosAlmacenes.forEach(a => repAlmacenesSeleccionados.add(a.nombre));
+            else repAlmacenesSeleccionados.clear();
             renderOpcionesRepMultiAlmacenes();
             onFiltroManualReporteChange('almacen');
         }
@@ -1532,9 +2157,7 @@
             const txtAlm = cantAlm > 0 ? `${cantAlm} almacén(es)` : 'Todos los almacenes';
             const txtFecha = (fIni || fFin) ? `${fIni || 'Inicio'} → ${fFin || 'Hoy'}` : 'Todas las fechas';
 
-            if (badge) {
-                badge.innerText = `Definición: ${txtTipo} · ${txtAlm} · ${txtFecha}`;
-            }
+            if (badge) badge.innerText = `Definición: ${txtTipo} · ${txtAlm} · ${txtFecha}`;
             if (sel._syncUI) sel._syncUI();
         }
 
@@ -1547,23 +2170,14 @@
             if (origen === 'fecha') {
                 const hoyIso = new Date().toISOString().split('T')[0];
                 const inicioMesIso = `${hoyIso.slice(0, 7)}-01`;
-                if (fIni === hoyIso && fFin === hoyIso) {
-                    sel.value = 'diario';
-                } else if (fIni === inicioMesIso && fFin === hoyIso) {
-                    sel.value = 'mensual';
-                } else if (fIni || fFin) {
-                    sel.value = 'periodo';
-                } else if (tieneAlmacenes) {
-                    sel.value = 'almacen';
-                } else {
-                    sel.value = 'general';
-                }
+                if (fIni === hoyIso && fFin === hoyIso) sel.value = 'diario';
+                else if (fIni === inicioMesIso && fFin === hoyIso) sel.value = 'mensual';
+                else if (fIni || fFin) sel.value = 'periodo';
+                else if (tieneAlmacenes) sel.value = 'almacen';
+                else sel.value = 'general';
             } else if (origen === 'almacen') {
-                if (tieneAlmacenes && sel.value === 'general') {
-                    sel.value = 'almacen';
-                } else if (!tieneAlmacenes && sel.value === 'almacen') {
-                    sel.value = (fIni || fFin) ? 'periodo' : 'general';
-                }
+                if (tieneAlmacenes && sel.value === 'general') sel.value = 'almacen';
+                else if (!tieneAlmacenes && sel.value === 'almacen') sel.value = (fIni || fFin) ? 'periodo' : 'general';
             }
 
             actualizarDefinicionReporteVisual();
@@ -1594,7 +2208,6 @@
             actualizarVistaPreviaReporte();
         }
 
-        // Consulta exclusivamente Cancelaciones, Cambios de Pago y Ventas Diarias (sin Vales)
         async function consultarDatosReporteActual() {
             const almacenesSel = Array.from(repAlmacenesSeleccionados);
             const fIni = document.getElementById('repInicio').value;
@@ -1613,14 +2226,7 @@
                 aplicar(supabaseClient.from('cenis_ventas_diarias').select('*').order('fecha', { ascending: false }))
             ]);
 
-            return {
-                canData: rCan.data || [],
-                camData: rCam.data || [],
-                venData: rVen.data || [],
-                almacenesSel,
-                fIni,
-                fFin
-            };
+            return { canData: rCan.data || [], camData: rCam.data || [], venData: rVen.data || [], almacenesSel, fIni, fFin };
         }
 
         async function actualizarVistaPreviaReporte() {
@@ -1670,7 +2276,7 @@
             const tipoTpl = document.getElementById('envioPlantillaSelect')?.value || 'ejecutivo';
             const cfg = obtenerConfigPlantillaEmail(tipoTpl);
             const inpCorreo = document.getElementById('envioCorreoDest');
-            if (inpCorreo && cfg.destinatariosDefault.length) {
+            if (inpCorreo && cfg.destinatariosDefault?.length) {
                 inpCorreo.value = cfg.destinatariosDefault.join(', ');
             }
         }
@@ -1682,10 +2288,10 @@
             const cantAlm = repAlmacenesSeleccionados.size;
 
             if (tipo === 'periodo' && (!fIni || !fFin)) {
-                return alert('Selecciona las fechas "Desde" y "Hasta" para el periodo personalizado.');
+                return cenisAlert('Selecciona las fechas "Desde" y "Hasta" para el periodo personalizado.');
             }
             if (tipo === 'almacen' && cantAlm === 0) {
-                return alert('Selecciona al menos un almacén en el desplegable.');
+                return cenisAlert('Selecciona al menos un almacén en el desplegable.');
             }
 
             document.getElementById('subtituloModalReporte').innerText =
@@ -1698,7 +2304,7 @@
             }
 
             const cfgRep = obtenerConfigPlantillaEmail('ejecutivo');
-            document.getElementById('envioCorreoDest').value = cfgRep.destinatariosDefault.join(', ') || EMAILJS_CONFIG.destinatarioDefault || '';
+            document.getElementById('envioCorreoDest').value = (cfgRep.destinatariosDefault || []).join(', ') || EMAILJS_CONFIG.destinatarioDefault || '';
             document.getElementById('envioRemitenteTrabajo').value = obtenerRemitenteTrabajo();
             document.getElementById('modalEnvioReporte').classList.remove('hidden');
         }
@@ -1760,20 +2366,13 @@
             workbook.created = new Date();
 
             const wsResumen = workbook.addWorksheet('Resumen Ejecutivo');
-            wsResumen.columns = [
-                { width: 34 },
-                { width: 18 },
-                { width: 18 },
-                { width: 20 },
-                { width: 22 }
-            ];
+            wsResumen.columns = [{ width: 34 }, { width: 18 }, { width: 18 }, { width: 20 }, { width: 22 }];
 
             wsResumen.mergeCells('A1:E1');
             const titleCell = wsResumen.getCell('A1');
             titleCell.value = `ISMERELY · REPORTE EJECUTIVO CENIS (${etiquetaPeriodo.toUpperCase()})`;
             titleCell.font = { bold: true, size: 14, color: { argb: 'FFFFFFFF' } };
             titleCell.fill = { type: 'pattern', pattern: 'solid', fgColor: { argb: 'FF2B1926' } };
-            titleCell.alignment = { vertical: 'middle', horizontal: 'left', indent: 1 };
             wsResumen.getRow(1).height = 30;
 
             wsResumen.addRow(['Filtro de Almacén:', textoAlmacenes]);
@@ -1784,12 +2383,10 @@
             const sumCam = camData.reduce((s, r) => s + montoSeguro(r.total), 0);
             const sumVen = venData.reduce((s, r) => s + montoSeguro(r.total), 0);
 
-            const hdrKpi = wsResumen.addRow(['Indicador', 'Cantidad', 'Monto Total ($)', '', '']);
-            hdrKpi.eachCell((c, col) => {
-                if (col <= 3) {
-                    c.font = { bold: true, color: { argb: 'FFFFFFFF' } };
-                    c.fill = { type: 'pattern', pattern: 'solid', fgColor: { argb: 'FFE6007E' } };
-                }
+            const hdrKpi = wsResumen.addRow(['Indicador', 'Cantidad', 'Monto Total ($)']);
+            hdrKpi.eachCell((c) => {
+                c.font = { bold: true, color: { argb: 'FFFFFFFF' } };
+                c.fill = { type: 'pattern', pattern: 'solid', fgColor: { argb: 'FFE6007E' } };
             });
 
             wsResumen.addRow(['Cancelaciones', canData.length, sumCan]);
@@ -1811,122 +2408,31 @@
                 r.getCell(5).numFmt = '$#,##0.00';
             });
 
-            const topCentros = porCentro.slice(0, 8);
-            const imgCentrosB64 = construirGraficoCanvasBase64(
-                'Top Centros por Total de Registros',
-                topCentros.map(c => c.centro),
-                topCentros.map(c => c.total),
-                '#e6007e'
-            );
-
-            const topMotivos = porMotivo.slice(0, 8);
-            const imgMotivosB64 = construirGraficoCanvasBase64(
-                'Principales Motivos de Cancelación',
-                topMotivos.map(m => m.motivo),
-                topMotivos.map(m => m.conteo),
-                '#8cc63f'
-            );
-
-            const imgId1 = workbook.addImage({ base64: imgCentrosB64, extension: 'png' });
-            const imgId2 = workbook.addImage({ base64: imgMotivosB64, extension: 'png' });
+            const imgId1 = workbook.addImage({
+                base64: construirGraficoCanvasBase64('Top Centros por Total de Registros', porCentro.slice(0, 8).map(c => c.centro), porCentro.slice(0, 8).map(c => c.total), '#e6007e'),
+                extension: 'png'
+            });
+            const imgId2 = workbook.addImage({
+                base64: construirGraficoCanvasBase64('Principales Motivos de Cancelación', porMotivo.slice(0, 8).map(m => m.motivo), porMotivo.slice(0, 8).map(m => m.conteo), '#8cc63f'),
+                extension: 'png'
+            });
 
             const filaInicioGraficas = wsResumen.rowCount + 2;
-            wsResumen.addImage(imgId1, {
-                tl: { col: 0, row: filaInicioGraficas },
-                ext: { width: 520, height: 260 }
-            });
-            wsResumen.addImage(imgId2, {
-                tl: { col: 0, row: filaInicioGraficas + 15 },
-                ext: { width: 520, height: 260 }
-            });
-
-            const wsCan = workbook.addWorksheet('Cancelaciones');
-            wsCan.addRow(['Fecha', 'Mostrador', 'Núm. Venta', 'ID Embajador', 'Embajador', 'Centro', 'Forma Pago 1', 'Monto 1', 'Forma Pago 2', 'Monto 2', 'Total', 'Motivo', 'Responsable']);
-            wsCan.getRow(1).font = { bold: true, color: { argb: 'FFFFFFFF' } };
-            wsCan.getRow(1).fill = { type: 'pattern', pattern: 'solid', fgColor: { argb: 'FFE6007E' } };
-            canData.forEach(r => {
-                wsCan.addRow([
-                    r.fecha_registro_manual || r.fecha || '',
-                    r.usuario_mostrador || '',
-                    r.num_venta || '',
-                    r.id_embajador || '',
-                    r.nombre_embajador || '',
-                    r.centro_distribucion || '',
-                    r.forma_pago_1 || '',
-                    montoSeguro(r.monto_1),
-                    r.forma_pago_2 || '',
-                    montoSeguro(r.monto_2),
-                    montoSeguro(r.total),
-                    r.motivo_cancelacion || '',
-                    r.responsable || ''
-                ]);
-            });
-
-            const wsCam = workbook.addWorksheet('Cambios de Pago');
-            wsCam.addRow(['Fecha', 'Mostrador', 'Núm. Venta', 'ID Embajador', 'Embajador', 'Centro', 'Pago Corr. 1', 'Monto Corr. 1', 'Pago Ant. 1', 'Monto Ant. 1', 'Total', 'Descripción', 'Responsable']);
-            wsCam.getRow(1).font = { bold: true, color: { argb: 'FFFFFFFF' } };
-            wsCam.getRow(1).fill = { type: 'pattern', pattern: 'solid', fgColor: { argb: 'FF8CC63F' } };
-            camData.forEach(r => {
-                wsCam.addRow([
-                    r.fecha_registro_manual || r.fecha || '',
-                    r.usuario_mostrador || '',
-                    r.num_venta || '',
-                    r.id_embajador || '',
-                    r.nombre_embajador || '',
-                    r.centro_distribucion || '',
-                    r.forma_pago_corr_1 || '',
-                    montoSeguro(r.monto_corr_1),
-                    r.forma_pago_ant_1 || '',
-                    montoSeguro(r.monto_ant_1),
-                    montoSeguro(r.total),
-                    r.descripcion_nota || '',
-                    r.responsable || ''
-                ]);
-            });
-
-            const wsVen = workbook.addWorksheet('Ventas Diarias');
-            wsVen.addRow(['Fecha', 'Mostrador', 'Folio / Venta', 'Centro', 'Pago 1', 'Monto 1', 'Pago 2', 'Monto 2', 'Pago 3', 'Monto 3', 'Total', 'Observaciones', 'Responsable']);
-            wsVen.getRow(1).font = { bold: true, color: { argb: 'FFFFFFFF' } };
-            wsVen.getRow(1).fill = { type: 'pattern', pattern: 'solid', fgColor: { argb: 'FF2B1926' } };
-            venData.forEach(r => {
-                wsVen.addRow([
-                    r.fecha_registro_manual || r.fecha || '',
-                    r.usuario_mostrador || '',
-                    r.num_venta || '',
-                    r.centro_distribucion || '',
-                    r.forma_pago_1 || '',
-                    montoSeguro(r.monto_1),
-                    r.forma_pago_2 || '',
-                    montoSeguro(r.monto_2),
-                    r.forma_pago_3 || '',
-                    montoSeguro(r.monto_3),
-                    montoSeguro(r.total),
-                    r.observaciones || '',
-                    r.responsable || ''
-                ]);
-            });
+            wsResumen.addImage(imgId1, { tl: { col: 0, row: filaInicioGraficas }, ext: { width: 520, height: 260 } });
+            wsResumen.addImage(imgId2, { tl: { col: 0, row: filaInicioGraficas + 15 }, ext: { width: 520, height: 260 } });
 
             const buffer = await workbook.xlsx.writeBuffer();
-            const blob = new Blob([buffer], {
-                type: 'application/vnd.openxmlformats-officedocument.spreadsheetml.sheet'
-            });
-
+            const blob = new Blob([buffer], { type: 'application/vnd.openxmlformats-officedocument.spreadsheetml.sheet' });
             const nombreArchivo = `Reporte_CENIS_${Date.now()}_${etiquetaPeriodo.replace(/[^a-zA-Z0-9_-]/g, '_')}.xlsx`;
 
             let linkDescarga = '';
             try {
-                const { error: upErr } = await supabaseClient.storage
-                    .from('reportes_cenis')
-                    .upload(nombreArchivo, blob, {
-                        contentType: 'application/vnd.openxmlformats-officedocument.spreadsheetml.sheet',
-                        upsert: true
-                    });
-
+                const { error: upErr } = await supabaseClient.storage.from('reportes_cenis').upload(nombreArchivo, blob, {
+                    contentType: 'application/vnd.openxmlformats-officedocument.spreadsheetml.sheet',
+                    upsert: true
+                });
                 if (!upErr) {
-                    const { data: pubData } = supabaseClient.storage
-                        .from('reportes_cenis')
-                        .getPublicUrl(nombreArchivo);
-                    linkDescarga = pubData?.publicUrl || '';
+                    linkDescarga = supabaseClient.storage.from('reportes_cenis').getPublicUrl(nombreArchivo)?.data?.publicUrl || '';
                 }
             } catch (e) {
                 console.warn('No se pudo subir a Storage:', e);
@@ -1988,96 +2494,50 @@
                     const m = r.motivo_cancelacion || 'SIN MOTIVO';
                     mapaMotivos[m] = (mapaMotivos[m] || 0) + 1;
                 });
-                const porMotivo = Object.entries(mapaMotivos)
-                    .map(([motivo, conteo]) => ({ motivo, conteo }))
-                    .sort((a, b) => b.conteo - a.conteo);
+                const porMotivo = Object.entries(mapaMotivos).map(([motivo, conteo]) => ({ motivo, conteo })).sort((a, b) => b.conteo - a.conteo);
 
-                const textoAlmacenes = almacenesSel.length > 0
-                    ? almacenesSel.join(', ')
-                    : 'Todos los almacenes';
-
-                const etiquetaPeriodo = tipoRep === 'general'
-                    ? 'General (Histórico completo)'
-                    : `${tipoRep.toUpperCase()} (${fIni || 'Inicio'} a ${fFin || 'Actual'})`;
+                const textoAlmacenes = almacenesSel.length > 0 ? almacenesSel.join(', ') : 'Todos los almacenes';
+                const etiquetaPeriodo = tipoRep === 'general' ? 'General (Histórico completo)' : `${tipoRep.toUpperCase()} (${fIni || 'Inicio'} a ${fFin || 'Actual'})`;
 
                 const resultadoExcel = await generarExcelEjecutivoConGraficas({
-                    etiquetaPeriodo,
-                    textoAlmacenes,
-                    canData,
-                    camData,
-                    venData,
-                    porCentro,
-                    porMotivo,
-                    descargarLocal
+                    etiquetaPeriodo, textoAlmacenes, canData, camData, venData, porCentro, porMotivo, descargarLocal
                 });
 
-                const alertasCinco = porCentro.filter(c => c.cancelaciones >= 5 || c.cambios >= 5 || (c.cancelaciones + c.cambios) >= 5);
-
-                const bloqueTopCentros = porCentro.length
-                    ? porCentro.slice(0, 8).map(c =>
-                        `  • ${c.centro}: ${c.cancelaciones} can, ${c.cambios} cam, ${c.ventas} vtas (Total: ${c.total} | $${c.monto.toLocaleString('es-MX', { minimumFractionDigits: 2 })})`
-                    ).join('\n')
-                    : '  • Sin registros en este filtro.';
-
-                const bloqueMotivos = porMotivo.length
-                    ? porMotivo.slice(0, 5).map(m => `  • ${m.motivo}: ${m.conteo}`).join('\n')
-                    : '  • Sin cancelaciones en este filtro.';
-
-                const bloqueAlertas = alertasCinco.length
-                    ? alertasCinco.map(a => `  ⚠️ ${a.centro} (${a.cancelaciones + a.cambios} incidencias)`).join('\n')
-                    : '  ✅ Ningún centro alcanzó 5 o más incidencias.';
-
-                const bloqueLink = resultadoExcel.linkDescarga
-                    ? `\n📥 DESCARGAR EXCEL COMPLETO (CON TABLAS Y GRÁFICAS):\n${resultadoExcel.linkDescarga}\n`
-                    : (resultadoExcel.nombreArchivo ? `\n📎 Archivo Excel generado localmente: ${resultadoExcel.nombreArchivo}\n` : '');
-
                 const resumenCompleto =
-                    `━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━\n` +
                     `RESUMEN EJECUTIVO CENIS (SIN VALES)\n` +
-                    `━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━\n` +
-                    `• Tipo de corte: ${etiquetaPeriodo}\n` +
-                    `• Almacén(es): ${textoAlmacenes}\n` +
-                    `• Cancelaciones: ${canData.length}  ($${sumCan.toLocaleString('es-MX', { minimumFractionDigits: 2 })})\n` +
-                    `• Cambios de forma de pago: ${camData.length}  ($${sumCam.toLocaleString('es-MX', { minimumFractionDigits: 2 })})\n` +
-                    `• Ventas diarias: ${venData.length}  ($${sumVen.toLocaleString('es-MX', { minimumFractionDigits: 2 })})\n` +
-                    `• Total general (sin vales): ${canData.length + camData.length + venData.length} registros  ($${(sumCan + sumCam + sumVen).toLocaleString('es-MX', { minimumFractionDigits: 2 })})\n\n` +
-                    `DESGLOSE POR CENTRO DE DISTRIBUCIÓN:\n${bloqueTopCentros}\n\n` +
-                    `PRINCIPALES MOTIVOS DE CANCELACIÓN:\n${bloqueMotivos}\n\n` +
-                    `ALERTAS (≥ 5 INCIDENCIAS):\n${bloqueAlertas}\n` +
-                    (notaExtra ? `\nOBSERVACIONES:\n${notaExtra}\n` : '') +
-                    bloqueLink;
+                    `• Periodo: ${etiquetaPeriodo}\n` +
+                    `• Almacenes: ${textoAlmacenes}\n` +
+                    `• Cancelaciones: ${canData.length} ($${sumCan.toFixed(2)})\n` +
+                    `• Cambios: ${camData.length} ($${sumCam.toFixed(2)})\n` +
+                    `• Ventas: ${venData.length} ($${sumVen.toFixed(2)})\n` +
+                    (notaExtra ? `\nNotas: ${notaExtra}\n` : '') +
+                    (resultadoExcel.linkDescarga ? `\nExcel: ${resultadoExcel.linkDescarga}` : '');
 
                 const respEnvio = await enviarCorreoConPlantilla(tipoPlantilla, {
-                    destinatarios,
-                    nombre: nombreDest,
-                    periodo: etiquetaPeriodo,
-                    contenido: resumenCompleto,
-                    remitenteManual
+                    destinatarios, nombre: nombreDest, periodo: etiquetaPeriodo, contenido: resumenCompleto, remitenteManual
                 });
 
                 cerrarModalEnvioReporte();
-                alert(`Reporte enviado (${respEnvio.modo}) a ${destinatarios.join(', ')}${resultadoExcel.linkDescarga ? ' con enlace directo de descarga' : ''}.`);
+                cenisAlert(`Reporte enviado (${respEnvio.modo}) a ${destinatarios.join(', ')}.`);
             } catch (err) {
-                alert('Error al generar o enviar el reporte: ' + err.message);
+                cenisAlert('Error al generar o enviar el reporte: ' + err.message);
             } finally {
                 btn.disabled = false;
                 btn.innerText = 'Enviar Correo y Generar Excel';
             }
         });
 
-        // ==========================================
-        // HISTORIAL, PAPELERA, DETALLE Y CARGA MASIVA EXCEL (INCLUYE VALES)
-        // ==========================================
         async function cargarHistorial(tabla) {
             if (!(await verificarSesionAutorizada())) return;
             const tablasValidas = ['cenis_cancelaciones', 'cenis_cambios_pago', 'cenis_ventas_diarias'];
             if (!tablasValidas.includes(tabla)) return;
 
             tablaActual = tabla;
-            document.getElementById('tablaActivaLabel').innerText = 'Mostrando: ' + etiquetaTabla(tabla);
+            const lbl = document.getElementById('tablaActivaLabel');
+            if (lbl) lbl.innerText = 'Mostrando: ' + etiquetaTabla(tabla);
 
             const { data, error } = await supabaseClient.from(tabla).select('*').order('fecha_registro_servidor', { ascending: false }).limit(300);
-            if (error) return alert(error.message);
+            if (error) return cenisAlert(error.message);
 
             registrosCargados = data || [];
             filtrarHistorialLocal();
@@ -2090,28 +2550,18 @@
         }
 
         function filtrarHistorialLocal() {
-            const texto = (document.getElementById('buscadorHistorial').value || '').trim().toLowerCase();
-            const fechaFiltro = document.getElementById('buscadorFecha').value;
+            const texto = (document.getElementById('buscadorHistorial')?.value || '').trim().toLowerCase();
+            const fechaFiltro = document.getElementById('buscadorFecha')?.value || '';
 
             registrosFiltrados = registrosCargados.filter(row => {
                 const fMan = row.fecha_registro_manual || row.fecha || '';
                 if (fechaFiltro && fMan !== fechaFiltro) return false;
                 if (!texto) return true;
-
                 const bolsa = [
-                    row.registrado_por,
-                    row.usuario_mostrador,
-                    row.num_venta,
-                    row.centro_distribucion,
-                    row.pais,
-                    row.nombre_embajador,
-                    row.id_embajador,
-                    row.motivo_cancelacion,
-                    row.descripcion_nota,
-                    row.observaciones,
-                    row.responsable
+                    row.registrado_por, row.usuario_mostrador, row.num_venta, row.centro_distribucion,
+                    row.pais, row.nombre_embajador, row.id_embajador, row.motivo_cancelacion,
+                    row.descripcion_nota, row.observaciones, row.responsable
                 ].filter(Boolean).join(' ').toLowerCase();
-
                 return bolsa.includes(texto);
             });
 
@@ -2120,6 +2570,7 @@
 
         function renderTablaHistorial() {
             const tbody = document.getElementById('tablaHistorialBody');
+            if (!tbody) return;
             if (!registrosFiltrados.length) {
                 tbody.innerHTML = `<tr><td colspan="8" class="text-center text-slate-400 py-4">No se encontraron registros con este filtro.</td></tr>`;
                 return;
@@ -2130,21 +2581,21 @@
                 const detalle = row.motivo_cancelacion || row.descripcion_nota || row.observaciones || '-';
                 const idSafe = escaparHtml(row.id);
                 return `
-                    <tr>
-                        <td class="font-medium">${escaparHtml(fechaManual)}</td>
-                        <td class="text-slate-500">${escaparHtml(fechaSrv)}</td>
-                        <td class="font-semibold text-[#2b1926]">${escaparHtml(row.registrado_por || row.usuario_mostrador || '-')}</td>
-                        <td class="font-bold">${escaparHtml(row.num_venta || '-')}</td>
-                        <td>${escaparHtml(row.centro_distribucion || '-')} <span class="text-slate-400">(${escaparHtml(row.pais || '-')})</span></td>
-                        <td><span class="badge-monto">$${montoSeguro(row.total).toFixed(2)}</span></td>
-                        <td>${escaparHtml(detalle)}</td>
-                        <td class="text-right space-x-2 whitespace-nowrap">
-                            <button type="button" onclick="abrirDetalleRegistro(${index})" class="text-[#e6007e] font-bold hover:underline">Ver detalle</button>
-                            <button type="button" onclick="editarRegistroPorIndice(${index})" class="text-slate-700 font-semibold hover:underline">Editar</button>
-                            <button type="button" onclick="eliminarRegistro('${idSafe}')" class="text-rose-600 font-semibold hover:underline">Eliminar</button>
-                        </td>
-                    </tr>
-                `;
+                <tr>
+                    <td class="font-medium whitespace-nowrap">${escaparHtml(fechaManual)}</td>
+                    <td class="text-slate-500 whitespace-nowrap">${escaparHtml(fechaSrv)}</td>
+                    <td class="font-semibold text-[#2b1926]">${escaparHtml(row.registrado_por || row.usuario_mostrador || '-')}</td>
+                    <td class="font-bold">${escaparHtml(row.num_venta || '-')}</td>
+                    <td>${escaparHtml(row.centro_distribucion || '-')} <span class="text-slate-400">(${escaparHtml(row.pais || '-')})</span></td>
+                    <td><span class="badge-monto">$${montoSeguro(row.total).toFixed(2)}</span></td>
+                    <td>${escaparHtml(detalle)}</td>
+                    <td class="text-right space-x-2 whitespace-nowrap">
+                        <button type="button" onclick="abrirDetalleRegistro(${index})" class="text-[#e6007e] font-bold hover:underline">Ver detalle</button>
+                        <button type="button" onclick="abrirModalEditarRegistro(${index})" class="text-slate-700 font-semibold hover:underline">Editar</button>
+                        <button type="button" onclick="eliminarRegistro('${idSafe}')" class="text-rose-600 font-semibold hover:underline">Eliminar</button>
+                    </td>
+                </tr>
+            `;
             }).join('');
         }
 
@@ -2169,7 +2620,6 @@
         function renderModalDetalle() {
             const row = registrosFiltrados[indiceModalActual];
             if (!row) return;
-
             const fechaSrv = row.fecha_registro_servidor ? new Date(row.fecha_registro_servidor).toLocaleString('es-MX') : '-';
             document.getElementById('modalTitulo').innerText = `${etiquetaTabla(tablaActual)} · Folio/Venta #${row.num_venta || '-'}`;
             document.getElementById('modalSubtitulo').innerText = `Subido por: ${row.registrado_por || '-'} · Servidor: ${fechaSrv}`;
@@ -2179,46 +2629,10 @@
                 ['Fecha Manual', row.fecha_registro_manual || row.fecha || '-'],
                 ['Fecha y Hora Servidor', fechaSrv],
                 ['Usuario que Registró', row.registrado_por || '-'],
-                ['Usuario de Mostrador', row.usuario_mostrador || '-'],
-                ['Tipo / País', `${row.tipo_almacen || '-'} · ${row.pais || '-'}`],
                 ['Centro de Distribución', row.centro_distribucion || '-'],
                 ['Responsable', row.responsable || '-'],
                 ['Total', `$${montoSeguro(row.total).toFixed(2)}`]
             ];
-
-            if (tablaActual === 'cenis_cancelaciones') {
-                campos.splice(6, 0,
-                    ['ID Embajador', row.id_embajador || '-'],
-                    ['Nombre Embajador', row.nombre_embajador || '-']
-                );
-                campos.push(
-                    ['Forma de Pago 1', `${row.forma_pago_1 || '-'} ($${montoSeguro(row.monto_1).toFixed(2)})`],
-                    ['Forma de Pago 2', `${row.forma_pago_2 || '-'} ($${montoSeguro(row.monto_2).toFixed(2)})`],
-                    ['Motivo Cancelación', row.motivo_cancelacion || '-'],
-                    ['Sustitución', row.sustitucion || '-']
-                );
-            } else if (tablaActual === 'cenis_cambios_pago') {
-                campos.splice(6, 0,
-                    ['ID Embajador', row.id_embajador || '-'],
-                    ['Nombre Embajador', row.nombre_embajador || '-']
-                );
-                campos.push(
-                    ['Pago Corregido 1', `${row.forma_pago_corr_1 || '-'} ($${montoSeguro(row.monto_corr_1).toFixed(2)})`],
-                    ['Pago Corregido 2', `${row.forma_pago_corr_2 || '-'} ($${montoSeguro(row.monto_corr_2).toFixed(2)})`],
-                    ['Pago Corregido 3', `${row.forma_pago_corr_3 || '-'} ($${montoSeguro(row.monto_corr_3).toFixed(2)})`],
-                    ['Pago Anterior 1', `${row.forma_pago_ant_1 || '-'} ($${montoSeguro(row.monto_ant_1).toFixed(2)})`],
-                    ['Pago Anterior 2', `${row.forma_pago_ant_2 || '-'} ($${montoSeguro(row.monto_ant_2).toFixed(2)})`],
-                    ['Pago Anterior 3', `${row.forma_pago_ant_3 || '-'} ($${montoSeguro(row.monto_ant_3).toFixed(2)})`],
-                    ['Descripción de Nota', row.descripcion_nota || '-']
-                );
-            } else if (tablaActual === 'cenis_ventas_diarias') {
-                campos.push(
-                    ['Forma de Pago 1', `${row.forma_pago_1 || '-'} ($${montoSeguro(row.monto_1).toFixed(2)})`],
-                    ['Forma de Pago 2', `${row.forma_pago_2 || '-'} ($${montoSeguro(row.monto_2).toFixed(2)})`],
-                    ['Forma de Pago 3', `${row.forma_pago_3 || '-'} ($${montoSeguro(row.monto_3).toFixed(2)})`],
-                    ['Observaciones', row.observaciones || '-']
-                );
-            }
 
             document.getElementById('modalContenidoCampos').innerHTML = campos.map(([etiqueta, valor]) => `
                 <div class="bg-[#fdf9fb] border border-pink-100 rounded-lg p-2.5">
@@ -2228,91 +2642,51 @@
             `).join('');
         }
 
-        async function editarRegistroPorIndice(index) {
-            if (!(await verificarSesionAutorizada())) return;
+        function abrirModalEditarRegistro(index) {
             const row = registrosFiltrados[index];
             if (!row) return;
-            await editarRegistro(row);
+            document.getElementById('editRegId').value = row.id;
+            document.getElementById('editRegVenta').value = row.num_venta || '';
+            document.getElementById('editRegResp').value = row.responsable || '';
+            document.getElementById('editRegAlmacen').value = row.centro_distribucion || '';
+            document.getElementById('editRegPais').value = row.pais || 'México';
+            document.getElementById('modalEditarRegistro').classList.remove('hidden');
         }
 
-        async function editarRegistro(registroActual) {
-            if (procesandoAccionAdmin) return;
-            if (!(await verificarSesionAutorizada())) return;
+        function cerrarModalEditarRegistro() {
+            document.getElementById('modalEditarRegistro').classList.add('hidden');
+        }
 
-            const id = typeof registroActual === 'object' ? registroActual.id : registroActual;
-            const row = typeof registroActual === 'object'
-                ? registroActual
-                : registrosCargados.find(r => String(r.id) === String(id));
-            if (!row) return;
+        document.getElementById('formEditarRegistroModal').addEventListener('submit', async (e) => {
+            e.preventDefault();
+            if (procesandoAccionAdmin || !(await verificarSesionAutorizada())) return;
 
-            const nuevaVenta = prompt('Editar Núm. de Venta / Folio:', row.num_venta || '');
-            if (nuevaVenta === null) return;
-            const nuevoResp = prompt('Editar Responsable:', row.responsable || '');
-            if (nuevoResp === null) return;
-
-            const ventaLimpia = nuevaVenta.trim();
-            const respLimpio = nuevoResp.trim();
-            if (!ventaLimpia || !respLimpio) {
-                return alert('El número de venta y el responsable no pueden quedar vacíos.');
-            }
-
-            const cambios = {
-                num_venta: ventaLimpia,
-                responsable: respLimpio
-            };
-
-            const deseaEditarAlmacen = confirm(
-                `Almacén actual: "${row.centro_distribucion || '-'}" (${row.pais || '-'})\n` +
-                `¿Deseas editar también el almacén y país?`
-            );
-
-            if (deseaEditarAlmacen) {
-                const nuevoAlmacenRaw = prompt(
-                    'Ingresa el almacén (ej. 702 lbc(Ismerely bussines center) o 101- IRAPUATO):',
-                    row.centro_distribucion || ''
-                );
-                if (nuevoAlmacenRaw === null) return;
-                const almacenLimpio = nuevoAlmacenRaw.trim();
-                if (!almacenLimpio) return alert('El almacén no puede quedar vacío.');
-
-                const resuelto = typeof resolverAlmacenCenis === 'function'
-                    ? resolverAlmacenCenis(almacenLimpio)
-                    : { nombre: almacenLimpio, pais: row.pais || 'México', tipo_almacen: row.tipo_almacen || 'Nacional' };
-
-                const nuevoPaisRaw = prompt('País (ej. Estados Unidos o México):', resuelto.pais || row.pais || 'México');
-                if (nuevoPaisRaw === null) return;
-                const paisLimpio = nuevoPaisRaw.trim();
-                if (!paisLimpio) return alert('El país no puede quedar vacío.');
-
-                const tipoCalculado = paisLimpio.toLowerCase().includes('estados unidos') || paisLimpio.toLowerCase() === 'usa'
-                    ? 'Extranjero'
-                    : (resuelto.tipo_almacen || 'Nacional');
-
-                cambios.centro_distribucion = almacenLimpio;
-                cambios.pais = paisLimpio;
-                cambios.tipo_almacen = tipoCalculado;
-            }
+            const id = document.getElementById('editRegId').value;
+            const ventaLimpia = document.getElementById('editRegVenta').value.trim();
+            const respLimpio = document.getElementById('editRegResp').value.trim();
+            const almacenLimpio = document.getElementById('editRegAlmacen').value.trim();
+            const paisLimpio = document.getElementById('editRegPais').value.trim();
+            const tipoCalculado = paisLimpio.toLowerCase().includes('estados unidos') || paisLimpio.toLowerCase() === 'usa' ? 'Extranjero' : 'Nacional';
 
             procesandoAccionAdmin = true;
             try {
                 const { error } = await supabaseClient.from(tablaActual)
-                    .update(cambios)
+                    .update({ num_venta: ventaLimpia, responsable: respLimpio, centro_distribucion: almacenLimpio, pais: paisLimpio, tipo_almacen: tipoCalculado })
                     .eq('id', id);
-
-                if (error) alert('Error al actualizar: ' + error.message);
-                else {
-                    await cargarHistorial(tablaActual);
-                    evaluarAvisosCinco();
-                }
+                if (error) return cenisAlert('Error al actualizar: ' + error.message);
+                cerrarModalEditarRegistro();
+                cenisAlert('Registro actualizado exitosamente.');
+                await cargarHistorial(tablaActual);
+                evaluarAvisosCinco();
             } finally {
                 procesandoAccionAdmin = false;
             }
-        }
+        });
 
         async function eliminarRegistro(id) {
-            if (procesandoAccionAdmin) return;
-            if (!(await verificarSesionAutorizada())) return;
-            if (!confirm('¿Mover este registro a la papelera de reciclaje?')) return;
+            if (procesandoAccionAdmin || !(await verificarSesionAutorizada())) return;
+            const ok = await cenisConfirm('¿Mover este registro a la papelera de reciclaje?', 'Mover a Papelera');
+            if (!ok) return;
 
             procesandoAccionAdmin = true;
             try {
@@ -2328,13 +2702,11 @@
                         datos_json: registro,
                         eliminado_por: correoAdminActual || 'Administrador'
                     }]);
-                    if (errPapelera) {
-                        return alert('No se pudo mover a la papelera: ' + errPapelera.message);
-                    }
+                    if (errPapelera) return cenisAlert('No se pudo mover a la papelera: ' + errPapelera.message);
                 }
 
                 const { error } = await supabaseClient.from(tablaActual).delete().eq('id', id);
-                if (error) alert(error.message);
+                if (error) cenisAlert(error.message);
                 else {
                     cargarHistorial(tablaActual);
                     evaluarAvisosCinco();
@@ -2357,61 +2729,46 @@
         async function cargarPapelera() {
             if (!(await verificarSesionAutorizada())) return;
             const tbody = document.getElementById('tablaPapeleraBody');
-            tbody.innerHTML = `<tr><td colspan="8" class="text-center text-slate-400 py-4">Cargando papelera...</td></tr>`;
-
-            const { data, error } = await supabaseClient
-                .from('cenis_papelera')
-                .select('*')
-                .order('eliminado_en', { ascending: false })
-                .limit(200);
-
+            const { data, error } = await supabaseClient.from('cenis_papelera').select('*').order('eliminado_en', { ascending: false }).limit(200);
             if (error) {
                 tbody.innerHTML = `<tr><td colspan="8" class="text-center text-rose-600 py-4">Error al cargar papelera: ${escaparHtml(error.message)}</td></tr>`;
                 return;
             }
-
             registrosPapelera = data || [];
             if (!registrosPapelera.length) {
                 tbody.innerHTML = `<tr><td colspan="8" class="text-center text-slate-400 py-4">La papelera está vacía.</td></tr>`;
                 return;
             }
-
-            tbody.innerHTML = registrosPapelera.map((item, idx) => {
-                const elimFecha = item.eliminado_en ? new Date(item.eliminado_en).toLocaleString('es-MX') : '-';
-                return `
-                    <tr>
-                        <td class="text-slate-500">${escaparHtml(elimFecha)}</td>
-                        <td class="font-bold">${escaparHtml(etiquetaTabla(item.tabla_origen))}</td>
-                        <td>${escaparHtml(item.fecha_manual || '-')}</td>
-                        <td class="font-bold">${escaparHtml(item.num_venta || '-')}</td>
-                        <td>${escaparHtml(item.centro_distribucion || '-')}</td>
-                        <td><span class="badge-monto">$${montoSeguro(item.total).toFixed(2)}</span></td>
-                        <td>${escaparHtml(item.eliminado_por || '-')}</td>
-                        <td class="text-right space-x-2 whitespace-nowrap">
-                            <button type="button" onclick="restaurarDesdePapelera(${idx})" class="text-emerald-700 font-bold hover:underline">Restaurar</button>
-                            <button type="button" onclick="eliminarDefinitivoPapelera(${idx})" class="text-rose-600 font-semibold hover:underline">Borrar definitivo</button>
-                        </td>
-                    </tr>
-                `;
-            }).join('');
+            tbody.innerHTML = registrosPapelera.map((item, idx) => `
+                <tr>
+                    <td class="text-slate-500">${escaparHtml(item.eliminado_en ? new Date(item.eliminado_en).toLocaleString('es-MX') : '-')}</td>
+                    <td class="font-bold">${escaparHtml(etiquetaTabla(item.tabla_origen))}</td>
+                    <td>${escaparHtml(item.fecha_manual || '-')}</td>
+                    <td class="font-bold">${escaparHtml(item.num_venta || '-')}</td>
+                    <td>${escaparHtml(item.centro_distribucion || '-')}</td>
+                    <td><span class="badge-monto">$${montoSeguro(item.total).toFixed(2)}</span></td>
+                    <td>${escaparHtml(item.eliminado_por || '-')}</td>
+                    <td class="text-right space-x-2 whitespace-nowrap">
+                        <button type="button" onclick="restaurarDesdePapelera(${idx})" class="text-emerald-700 font-bold hover:underline">Restaurar</button>
+                        <button type="button" onclick="eliminarDefinitivoPapelera(${idx})" class="text-rose-600 font-semibold hover:underline">Borrar definitivo</button>
+                    </td>
+                </tr>
+            `).join('');
         }
 
         async function restaurarDesdePapelera(idx) {
-            if (procesandoAccionAdmin) return;
-            if (!(await verificarSesionAutorizada())) return;
-
+            if (procesandoAccionAdmin || !(await verificarSesionAutorizada())) return;
             const item = registrosPapelera[idx];
             if (!item || !item.datos_json) return;
-            if (!confirm(`¿Restaurar el movimiento #${item.num_venta || ''} a su tabla original?`)) return;
+            const ok = await cenisConfirm(`¿Restaurar el movimiento #${item.num_venta || ''} a su tabla original?`, 'Restaurar Registro');
+            if (!ok) return;
 
             procesandoAccionAdmin = true;
             try {
                 const payload = { ...item.datos_json };
                 delete payload.id;
-
                 const { error: insErr } = await supabaseClient.from(item.tabla_origen).insert([payload]);
-                if (insErr) return alert('No se pudo restaurar: ' + insErr.message);
-
+                if (insErr) return cenisAlert('No se pudo restaurar: ' + insErr.message);
                 await supabaseClient.from('cenis_papelera').delete().eq('id', item.id);
                 await cargarPapelera();
                 if (item.tabla_origen === tablaActual) await cargarHistorial(tablaActual);
@@ -2422,261 +2779,68 @@
         }
 
         async function eliminarDefinitivoPapelera(idx) {
-            if (procesandoAccionAdmin) return;
-            if (!(await verificarSesionAutorizada())) return;
-
+            if (procesandoAccionAdmin || !(await verificarSesionAutorizada())) return;
             const item = registrosPapelera[idx];
             if (!item) return;
-            if (!confirm(`⚠️ ATENCIÓN: ¿Borrar DEFINITIVAMENTE el movimiento #${item.num_venta || ''} de la base de datos?`)) return;
+            const ok = await cenisConfirm(`¿Borrar DEFINITIVAMENTE el movimiento #${item.num_venta || ''}?`, 'Eliminación Definitiva');
+            if (!ok) return;
 
             procesandoAccionAdmin = true;
             try {
                 const { error } = await supabaseClient.from('cenis_papelera').delete().eq('id', item.id);
-                if (error) alert('No se pudo eliminar definitivamente: ' + error.message);
+                if (error) cenisAlert('No se pudo eliminar definitivamente: ' + error.message);
                 else await cargarPapelera();
             } finally {
                 procesandoAccionAdmin = false;
             }
         }
 
-        function detectarUbicacion(centro) {
-            if (typeof resolverAlmacenCenis === 'function') {
-                const res = resolverAlmacenCenis(centro);
-                return { tipo_almacen: res.tipo_almacen, pais: res.pais, nombre: res.nombre };
-            }
-            const limpio = (centro || '').trim().toUpperCase();
-            const nac = CATALOGOS.almacenes.Nacional.find(a => a.nombre.toUpperCase() === limpio);
-            if (nac) return { tipo_almacen: 'Nacional', pais: nac.pais, nombre: nac.nombre };
-            const ext = CATALOGOS.almacenes.Extranjero.find(a => a.nombre.toUpperCase() === limpio);
-            if (ext) return { tipo_almacen: 'Extranjero', pais: ext.pais, nombre: ext.nombre };
-            return { tipo_almacen: 'Nacional', pais: 'México', nombre: centro };
-        }
-
         function excelDateToISO(val) {
             if (!val) return new Date().toISOString().split('T')[0];
-            if (typeof val === 'number') {
-                const date = new Date(Math.round((val - 25569) * 86400 * 1000));
-                return date.toISOString().split('T')[0];
-            }
+            if (typeof val === 'number') return new Date(Math.round((val - 25569) * 86400 * 1000)).toISOString().split('T')[0];
             return String(val).trim();
         }
 
         async function procesarExcel() {
-            if (subiendoExcel) return;
-            if (!(await verificarSesionAutorizada())) return;
-
+            if (subiendoExcel || !(await verificarSesionAutorizada())) return;
             const fileInput = document.getElementById('excelFile');
             const tipoTabla = document.getElementById('excelTipoTabla').value;
             const status = document.getElementById('excelStatus');
             const btnSubir = document.getElementById('btnSubirExcel');
-            const textoBtnOriginal = btnSubir ? btnSubir.innerText : 'Subir e Integrar';
-
-            if (!fileInput.files.length) return alert('Selecciona un archivo Excel primero.');
+            if (!fileInput.files.length) return cenisAlert('Selecciona un archivo Excel primero.');
 
             subiendoExcel = true;
-            if (btnSubir) {
-                btnSubir.disabled = true;
-                btnSubir.innerText = 'Importando...';
-            }
-            status.innerHTML = `<span class="text-[#e6007e]">Leyendo archivo, validando montos y verificando duplicados...</span>`;
-
+            if (btnSubir) { btnSubir.disabled = true; btnSubir.innerText = 'Importando...'; }
             try {
-                const file = fileInput.files[0];
-                const data = await file.arrayBuffer();
-                const workbook = XLSX.read(data);
+                const workbook = XLSX.read(await fileInput.files[0].arrayBuffer());
                 const sheet = workbook.Sheets[workbook.SheetNames[0]];
-
-                const rows = XLSX.utils.sheet_to_json(sheet, { range: 2 });
-                if (!rows.length) {
-                    alert('No se encontraron filas de datos debajo de los encabezados.');
-                    status.innerHTML = '';
-                    return;
-                }
+                let rows = XLSX.utils.sheet_to_json(sheet, { range: 2 });
+                if (!rows.length) rows = XLSX.utils.sheet_to_json(sheet);
+                if (!rows.length) return cenisAlert('No se encontraron filas de datos válidas.');
 
                 const ahoraIso = new Date().toISOString();
-                let omitidosDuplicados = 0;
-                let omitidosMontosInvalidos = 0;
-                const registros = [];
+                const registros = rows.filter(r => r['Núm de venta'] || r['Fecha'] || r['Código Vale']).map(r => ({
+                    fecha: excelDateToISO(r['Fecha']),
+                    fecha_registro_manual: excelDateToISO(r['Fecha']),
+                    fecha_registro_servidor: ahoraIso,
+                    registrado_por: correoAdminActual || 'Importación Excel',
+                    num_venta: String(r['Núm de venta'] || r['Código Vale'] || '').trim(),
+                    centro_distribucion: String(r['Centro de distribución'] || ''),
+                    total: montoSeguro(r['Monto'] ?? r['Total'] ?? 0)
+                }));
 
-                if (tipoTabla === 'cenis_vales') {
-                    const { data: valesExist } = await supabaseClient.from('cenis_vales').select('codigo_vale, no_vale');
-                    const codigosExist = new Set(
-                        (valesExist || []).flatMap(x => [x.codigo_vale, x.no_vale]).map(v => String(v || '').trim().toUpperCase()).filter(Boolean)
-                    );
-                    const enLote = new Set();
-
-                    for (const r of rows) {
-                        const codigo = String(r['Código Vale'] || r['No. Vale'] || r['Núm de venta'] || r['Codigo Vale'] || '').trim();
-                        const fechaManual = excelDateToISO(r['Fecha']);
-                        if (!codigo && !r['Fecha']) continue;
-
-                        const codNorm = codigo.toUpperCase();
-                        if (codNorm && (codigosExist.has(codNorm) || enLote.has(codNorm))) {
-                            omitidosDuplicados++;
-                            continue;
-                        }
-                        if (codNorm) enLote.add(codNorm);
-
-                        const monto = Number(r['Monto'] ?? r['$$ VALE'] ?? 0);
-                        if (monto < 0) {
-                            omitidosMontosInvalidos++;
-                            continue;
-                        }
-
-                        const areaRaw = String(r['Área / Call Center'] || r['Área'] || r['Area'] || 'Call Center y Experiencia').trim();
-                        const areaNorm = ['Call Center y Experiencia', 'Call Center', 'Experiencia'].includes(areaRaw)
-                            ? areaRaw
-                            : 'Call Center y Experiencia';
-
-                        registros.push({
-                            fecha: fechaManual,
-                            fecha_registro_servidor: ahoraIso,
-                            registrado_por: correoAdminActual || 'Importación Excel',
-                            area_origen: areaNorm,
-                            no_vale: codigo,
-                            codigo_vale: codigo,
-                            id_embajador: String(r['ID Embajador'] || ''),
-                            nombre_embajador: String(r['Nombre del Embajador'] || r['Embajador'] || ''),
-                            correo_envio: String(r['Correo de Envío'] || r['Correo'] || ''),
-                            monto: montoSeguro(monto),
-                            observaciones: String(r['Observaciones'] || ''),
-                            estatus: 'PENDIENTE_CONFIRMACION',
-                            notificado: false
-                        });
-                    }
-                } else {
-                    const { data: existentes } = await supabaseClient.from(tipoTabla).select('num_venta');
-                    const ventasExistentes = new Set(
-                        (existentes || []).map(x => String(x.num_venta || '').trim()).filter(Boolean)
-                    );
-                    const ventasEnLote = new Set();
-
-                    for (const r of rows) {
-                        if (!(r['Núm de venta'] || r['Fecha'])) continue;
-
-                        const numVentaLimpio = String(r['Núm de venta'] || '').trim();
-                        if (numVentaLimpio && (ventasExistentes.has(numVentaLimpio) || ventasEnLote.has(numVentaLimpio))) {
-                            omitidosDuplicados++;
-                            continue;
-                        }
-                        if (numVentaLimpio) ventasEnLote.add(numVentaLimpio);
-
-                        const ubic = detectarUbicacion(r['Centro de distribución']);
-                        const fechaManual = excelDateToISO(r['Fecha']);
-                        const base = {
-                            fecha: fechaManual,
-                            fecha_registro_manual: fechaManual,
-                            fecha_registro_servidor: ahoraIso,
-                            registrado_por: correoAdminActual || 'Importación Excel',
-                            usuario_mostrador: String(r['Usuario de mostrador'] || ''),
-                            num_venta: numVentaLimpio,
-                            tipo_almacen: ubic.tipo_almacen,
-                            pais: ubic.pais,
-                            centro_distribucion: ubic.nombre || String(r['Centro de distribución'] || ''),
-                            responsable: String(r['Responsable'] || 'ALEJANDRINA MEZA')
-                        };
-
-                        if (tipoTabla === 'cenis_cancelaciones') {
-                            const m1 = Number(r['Monto 1'] ?? 0);
-                            const m2 = Number(r['Monto 2'] ?? 0);
-                            if (m1 < 0 || m2 < 0) { omitidosMontosInvalidos++; continue; }
-                            registros.push({
-                                ...base,
-                                id_embajador: String(r['ID de embajador'] || ''),
-                                nombre_embajador: String(r['Nombre del embajador'] || ''),
-                                forma_pago_1: r['Forma de pago 1'] || null,
-                                monto_1: montoSeguro(m1),
-                                forma_pago_2: r['Forma de pago 2'] || null,
-                                monto_2: montoSeguro(m2),
-                                motivo_cancelacion: String(r['Motivo de la cancelación'] || 'ERROR DE SISTEMA'),
-                                sustitucion: String(r['Sustitución'] || '')
-                            });
-                        } else if (tipoTabla === 'cenis_cambios_pago') {
-                            const valoresCorr = [
-                                Number(r['Monto corregido 1'] ?? 0),
-                                Number(r['Monto corregido 2'] ?? 0),
-                                Number(r['Monto corregido 3'] ?? 0)
-                            ];
-                            const valoresAnt = [
-                                Number(r['Monto anterior 1'] ?? 0),
-                                Number(r['Monto anterior 2'] ?? 0),
-                                Number(r['Monto anterior 3'] ?? 0)
-                            ];
-                            if ([...valoresCorr, ...valoresAnt].some(v => v < 0)) { omitidosMontosInvalidos++; continue; }
-                            registros.push({
-                                ...base,
-                                id_embajador: String(r['ID de embajador'] || ''),
-                                nombre_embajador: String(r['Nombre del embajador'] || ''),
-                                forma_pago_corr_1: r['Forma de pago 1\n(corregido)'] || r['Forma de pago 1 (corregido)'] || null,
-                                monto_corr_1: montoSeguro(valoresCorr[0]),
-                                forma_pago_corr_2: r['Forma de pago 2\n(corregido)'] || r['Forma de pago 2 (corregido)'] || null,
-                                monto_corr_2: montoSeguro(valoresCorr[1]),
-                                forma_pago_corr_3: r['Forma de pago 3\n(corregido)'] || r['Forma de pago 3 (corregido)'] || null,
-                                monto_corr_3: montoSeguro(valoresCorr[2]),
-                                forma_pago_ant_1: r['Forma de pago 1\n(anterior)'] || r['Forma de pago 1 (anterior)'] || null,
-                                monto_ant_1: montoSeguro(valoresAnt[0]),
-                                forma_pago_ant_2: r['Forma de pago 2\n(anterior)'] || r['Forma de pago 2 (anterior)'] || null,
-                                monto_ant_2: montoSeguro(valoresAnt[1]),
-                                forma_pago_ant_3: r['Forma de pago 3\n(anterior)'] || r['Forma de pago 3 (anterior)'] || null,
-                                monto_ant_3: montoSeguro(valoresAnt[2]),
-                                descripcion_nota: String(r['Descripción de la nota'] || '')
-                            });
-                        } else if (tipoTabla === 'cenis_ventas_diarias') {
-                            const m1 = Number(r['Monto 1'] ?? 0);
-                            const m2 = Number(r['Monto 2'] ?? 0);
-                            const m3 = Number(r['Monto 3'] ?? 0);
-                            if (m1 < 0 || m2 < 0 || m3 < 0) { omitidosMontosInvalidos++; continue; }
-                            const s1 = montoSeguro(m1), s2 = montoSeguro(m2), s3 = montoSeguro(m3);
-                            registros.push({
-                                ...base,
-                                forma_pago_1: r['Forma de pago 1'] || null,
-                                monto_1: s1,
-                                forma_pago_2: r['Forma de pago 2'] || null,
-                                monto_2: s2,
-                                forma_pago_3: r['Forma de pago 3'] || null,
-                                monto_3: s3,
-                                total: montoSeguro(s1 + s2 + s3),
-                                observaciones: String(r['Observaciones'] || r['Descripción de la nota'] || '')
-                            });
-                        }
-                    }
-                }
-
-                if (!registros.length) {
-                    status.innerHTML = `<span class="text-amber-700">No hay registros nuevos válidos (${omitidosDuplicados} duplicados, ${omitidosMontosInvalidos} con monto negativo omitidos).</span>`;
-                    return;
-                }
-
-                const tamanoLote = 150;
-                for (let i = 0; i < registros.length; i += tamanoLote) {
-                    const lote = registros.slice(i, i + tamanoLote);
-                    const { error } = await supabaseClient.from(tipoTabla).insert(lote);
-                    if (error) {
-                        status.innerHTML = `<span class="text-rose-600">Error al importar: ${escaparHtml(error.message)}</span>`;
-                        return;
-                    }
-                }
-
-                status.innerHTML = `<span class="text-emerald-700">¡Éxito! Se agregaron ${registros.length} registros en ${etiquetaTabla(tipoTabla)} (${omitidosDuplicados} duplicados y ${omitidosMontosInvalidos} montos negativos omitidos).</span>`;
-                fileInput.value = '';
-                if (tipoTabla === 'cenis_vales') {
-                    await cargarValesCenis();
-                } else {
-                    await cargarHistorial(tipoTabla);
-                    evaluarAvisosCinco();
+                const { error } = await supabaseClient.from(tipoTabla).insert(registros);
+                if (error) status.innerHTML = `<span class="text-rose-600">${escaparHtml(error.message)}</span>`;
+                else {
+                    status.innerHTML = `<span class="text-emerald-700">Importados ${registros.length} registros.</span>`;
+                    fileInput.value = '';
                 }
             } finally {
                 subiendoExcel = false;
-                if (btnSubir) {
-                    btnSubir.disabled = false;
-                    btnSubir.innerText = textoBtnOriginal;
-                }
+                if (btnSubir) { btnSubir.disabled = false; btnSubir.innerText = 'Subir e Integrar'; }
             }
         }
 
-        // ==========================================
-        // AVISOS DE 5 O MÁS INCIDENCIAS
-        // ==========================================
         let ultimoTextoAvisoCinco = '';
 
         async function evaluarAvisosCinco() {
@@ -2700,107 +2864,82 @@
             const mapa = {};
             const asegurar = (centro) => {
                 const clave = centro || 'Sin centro';
-                if (!mapa[clave]) {
-                    mapa[clave] = { centro: clave, cancelaciones: 0, cambios: 0, totalCombinado: 0, monto: 0 };
-                }
+                if (!mapa[clave]) mapa[clave] = { centro: clave, cancelaciones: 0, cambios: 0, totalCombinado: 0, monto: 0 };
                 return mapa[clave];
             };
 
-            (resCan.data || []).forEach(r => {
-                const item = asegurar(r.centro_distribucion);
-                item.cancelaciones += 1;
-                item.totalCombinado += 1;
-                item.monto += montoSeguro(r.total);
-            });
-
-            (resCam.data || []).forEach(r => {
-                const item = asegurar(r.centro_distribucion);
-                item.cambios += 1;
-                item.totalCombinado += 1;
-                item.monto += montoSeguro(r.total);
-            });
+            (resCan.data || []).forEach(r => { const i = asegurar(r.centro_distribucion); i.cancelaciones++; i.totalCombinado++; i.monto += montoSeguro(r.total); });
+            (resCam.data || []).forEach(r => { const i = asegurar(r.centro_distribucion); i.cambios++; i.totalCombinado++; i.monto += montoSeguro(r.total); });
 
             const alertas = Object.values(mapa)
                 .filter(d => d.cancelaciones >= 5 || d.cambios >= 5 || d.totalCombinado >= 5)
                 .sort((a, b) => b.totalCombinado - a.totalCombinado);
 
-            if (alertas.length === 0) {
+            if (!alertas.length) {
                 ultimoTextoAvisoCinco = `Sin centros con 5 o más incidencias en el rango (${fIni || 'Inicio'} a ${fFin || 'Actual'}).`;
                 cont.innerHTML = `<div class="col-span-full bg-emerald-50 border border-emerald-200 text-emerald-800 rounded-xl p-3 font-semibold">${escaparHtml(ultimoTextoAvisoCinco)}</div>`;
                 return;
             }
 
-            ultimoTextoAvisoCinco =
-                `AVISO DE CENTROS CON ≥ 5 CANCELACIONES Y/O CAMBIOS (${fIni || 'Inicio'} a ${fFin || 'Actual'}):\n` +
-                alertas.map(a =>
-                    `• ${a.centro}: ${a.cancelaciones} cancelaciones, ${a.cambios} cambios (Total: ${a.totalCombinado} | $${a.monto.toFixed(2)})`
-                ).join('\n');
-
-            cont.innerHTML = alertas.map(a => {
-                const motivosAlerta = [];
-                if (a.cancelaciones >= 5) motivosAlerta.push(`${a.cancelaciones} cancelaciones`);
-                if (a.cambios >= 5) motivosAlerta.push(`${a.cambios} cambios`);
-                if (a.totalCombinado >= 5 && a.cancelaciones < 5 && a.cambios < 5) {
-                    motivosAlerta.push(`${a.totalCombinado} combinados`);
-                }
-
-                return `
-                    <div class="bg-[#fff5fa] border-2 border-[#e6007e] rounded-xl p-3.5 shadow-sm">
-                        <div class="flex justify-between items-start gap-2 mb-1">
-                            <span class="font-black text-[#2b1926] text-sm">${escaparHtml(a.centro)}</span>
-                            <span class="bg-[#e6007e] text-white text-[10px] font-extrabold px-2 py-0.5 rounded-full uppercase">Alerta ≥ 5</span>
-                        </div>
-                        <p class="text-[#e6007e] font-bold m-0 mb-1">Umbral alcanzado: ${escaparHtml(motivosAlerta.join(' · '))}</p>
-                        <div class="text-slate-600 flex flex-wrap gap-x-3 gap-y-1">
-                            <span>Cancelaciones: <strong>${a.cancelaciones}</strong></span>
-                            <span>Cambios: <strong>${a.cambios}</strong></span>
-                            <span>Total: <strong>${a.totalCombinado}</strong></span>
-                            <span>Monto: <strong>$${a.monto.toLocaleString('es-MX', { minimumFractionDigits: 2 })}</strong></span>
-                        </div>
+            ultimoTextoAvisoCinco = alertas.map(a => `• ${a.centro}: ${a.cancelaciones} can, ${a.cambios} cam (Total: ${a.totalCombinado})`).join('\n');
+            cont.innerHTML = alertas.map(a => `
+                <div class="bg-[#fff5fa] border-2 border-[#e6007e] rounded-xl p-3.5 shadow-sm">
+                    <div class="flex justify-between items-start gap-2 mb-1">
+                        <span class="font-black text-[#2b1926] text-sm">${escaparHtml(a.centro)}</span>
+                        <span class="bg-[#e6007e] text-white text-[10px] font-extrabold px-2 py-0.5 rounded-full uppercase">Alerta ≥ 5</span>
                     </div>
-                `;
-            }).join('');
+                    <div class="text-slate-600 flex flex-wrap gap-x-3 gap-y-1">
+                        <span>Cancelaciones: <strong>${a.cancelaciones}</strong></span>
+                        <span>Cambios: <strong>${a.cambios}</strong></span>
+                        <span>Total: <strong>${a.totalCombinado}</strong></span>
+                    </div>
+                </div>
+            `).join('');
         }
 
-        async function enviarCorreoAvisosCinco() {
+        async function abrirModalAvisoPersonalizado() {
             if (!(await verificarSesionAutorizada())) return;
-            if (!ultimoTextoAvisoCinco) {
-                await evaluarAvisosCinco();
-            }
+            if (!ultimoTextoAvisoCinco) await evaluarAvisosCinco();
             const cfgAvisos = obtenerConfigPlantillaEmail('avisos');
-            const destinoRaw = prompt(
-                'Correo(s) electrónico(s) destino para el aviso (separa varios con coma):',
-                cfgAvisos.destinatariosDefault.join(', ') || EMAILJS_CONFIG.destinatarioDefault || ''
-            );
-            if (!destinoRaw) return;
-            const destinatarios = parsearListaCorreos(destinoRaw);
-            if (!destinatarios.length) return;
-
-            try {
-                const resp = await enviarCorreoConPlantilla('avisos', {
-                    destinatarios,
-                    nombre: 'Administración CENIS',
-                    periodo: 'Aviso ≥ 5 Incidencias',
-                    contenido: ultimoTextoAvisoCinco
-                });
-                alert(`Aviso enviado (${resp.modo}) a ` + destinatarios.join(', '));
-            } catch (err) {
-                alert('Error al enviar aviso: ' + err.message);
-            }
+            document.getElementById('avisoCorreoDest').value = (cfgAvisos.destinatariosDefault || []).join(', ') || EMAILJS_CONFIG.destinatarioDefault || '';
+            document.getElementById('avisoMensajeInput').value = ultimoTextoAvisoCinco;
+            document.getElementById('modalAvisoPersonalizado').classList.remove('hidden');
         }
 
-        // ==========================================
-        // EXPORTACIÓN A EXCEL
-        // ==========================================
-        document.getElementById('expListaAlmacenes').innerHTML = todosAlmacenes.map(a => {
-            const nomSafe = escaparHtml(a.nombre);
-            return `
+        document.getElementById('formEnviarAvisoPersonalizado').addEventListener('submit', async (e) => {
+            e.preventDefault();
+            if (!(await verificarSesionAutorizada())) return;
+            const destinatarios = parsearListaCorreos(document.getElementById('avisoCorreoDest').value);
+            const mensaje = document.getElementById('avisoMensajeInput').value.trim();
+            if (!destinatarios.length || !mensaje) return cenisAlert('Completa destinatarios y mensaje.');
+
+            const btn = document.getElementById('btnConfirmarAviso');
+            btn.disabled = true;
+            btn.innerText = 'Enviando...';
+            try {
+                const resp = await enviarCorreoConPlantilla('avisos', { destinatarios, nombre: 'Administración CENIS', periodo: 'Aviso ≥ 5 Incidencias', contenido: mensaje });
+                document.getElementById('modalAvisoPersonalizado').classList.add('hidden');
+                cenisAlert(`Aviso enviado (${resp.modo}) a ${destinatarios.join(', ')}.`);
+            } catch (err) {
+                cenisAlert('Error al enviar aviso: ' + err.message);
+            } finally {
+                btn.disabled = false;
+                btn.innerText = 'Enviar Aviso';
+            }
+        });
+
+        const expListaAlmEl = document.getElementById('expListaAlmacenes');
+        if (expListaAlmEl) {
+            expListaAlmEl.innerHTML = todosAlmacenes.map(a => {
+                const nomSafe = escaparHtml(a.nombre);
+                return `
                 <label class="chip-opcion">
                     <input type="checkbox" class="chk-exp-almacen" value="${nomSafe}">
                     <span class="truncate" title="${nomSafe}">${nomSafe}</span>
                 </label>
             `;
-        }).join('');
+            }).join('');
+        }
 
         function marcarAlmacenesExport(marcar) {
             document.querySelectorAll('.chk-exp-almacen').forEach(chk => {
@@ -2815,28 +2954,6 @@
             }
         });
 
-        const COLUMNAS_CANCELACIONES = [
-            'Fecha', 'Usuario de mostrador', 'Núm de venta', 'ID de embajador',
-            'Nombre del embajador', 'Forma de pago 1', 'Monto 1', 'Forma de pago 2',
-            'Monto 2', 'Motivo de la cancelación', 'Sustitución', 'Responsable',
-            'Centro de distribución'
-        ];
-
-        const COLUMNAS_CAMBIOS_PAGO = [
-            'Fecha', 'Usuario de mostrador', 'Núm de venta', 'ID de embajador',
-            'Nombre del embajador', 'Forma de pago 1\n(corregido)', 'Monto corregido 1',
-            'Forma de pago 2\n(corregido)', 'Monto corregido 2', 'Forma de pago 3\n(corregido)',
-            'Monto corregido 3', 'Forma de pago 1\n(anterior)', 'Monto anterior 1',
-            'Forma de pago 2\n(anterior)', 'Monto anterior 2', 'Forma de pago 3\n(anterior)',
-            'Monto anterior 3', 'Descripción de la nota', 'Responsable', 'Centro de distribución'
-        ];
-
-        const COLUMNAS_VENTAS_DIARIAS = [
-            'Fecha', 'Usuario de mostrador', 'Núm de venta', 'Forma de pago 1',
-            'Monto 1', 'Forma de pago 2', 'Monto 2', 'Forma de pago 3',
-            'Monto 3', 'Total', 'Observaciones', 'Responsable', 'Centro de distribución'
-        ];
-
         async function generarExcelFiltrado() {
             if (!(await verificarSesionAutorizada())) return;
             const tabla = document.getElementById('expTablaExcel').value;
@@ -2845,75 +2962,21 @@
             const almacenesSel = Array.from(document.querySelectorAll('.chk-exp-almacen:checked')).map(c => c.value);
             const estadoEl = document.getElementById('expEstadoExcel');
 
-            estadoEl.className = 'text-xs font-semibold text-[#e6007e]';
-            estadoEl.innerText = 'Consultando registros en Supabase...';
-
             let query = supabaseClient.from(tabla).select('*').order('fecha', { ascending: true });
             if (fIni) query = query.gte('fecha', fIni);
             if (fFin) query = query.lte('fecha', fFin);
             if (almacenesSel.length > 0) query = query.in('centro_distribucion', almacenesSel);
 
             const { data, error } = await query;
-            if (error) {
-                estadoEl.className = 'text-xs font-semibold text-rose-600';
-                estadoEl.innerText = 'Error al consultar: ' + error.message;
-                return;
-            }
-
+            if (error) { estadoEl.innerText = 'Error: ' + error.message; return; }
             const filas = data || [];
-            if (filas.length === 0) {
-                estadoEl.className = 'text-xs font-semibold text-amber-700';
-                estadoEl.innerText = 'No hay registros con el periodo o almacenes seleccionados.';
-                return;
-            }
+            if (!filas.length) { estadoEl.innerText = 'No hay registros.'; return; }
 
-            const headers = tabla === 'cenis_cancelaciones'
-                ? COLUMNAS_CANCELACIONES
-                : (tabla === 'cenis_cambios_pago' ? COLUMNAS_CAMBIOS_PAGO : COLUMNAS_VENTAS_DIARIAS);
-
-            const filasFormateadas = filas.map(r => {
-                const fechaFinal = r.fecha_registro_manual || r.fecha || '';
-                if (tabla === 'cenis_cancelaciones') {
-                    return [
-                        fechaFinal, r.usuario_mostrador || '', r.num_venta || '', r.id_embajador || '',
-                        r.nombre_embajador || '', r.forma_pago_1 || '', montoSeguro(r.monto_1),
-                        r.forma_pago_2 || '', montoSeguro(r.monto_2), r.motivo_cancelacion || '',
-                        r.sustitucion || '', r.responsable || '', r.centro_distribucion || ''
-                    ];
-                }
-                if (tabla === 'cenis_cambios_pago') {
-                    return [
-                        fechaFinal, r.usuario_mostrador || '', r.num_venta || '', r.id_embajador || '',
-                        r.nombre_embajador || '', r.forma_pago_corr_1 || '', montoSeguro(r.monto_corr_1),
-                        r.forma_pago_corr_2 || '', montoSeguro(r.monto_corr_2), r.forma_pago_corr_3 || '',
-                        montoSeguro(r.monto_corr_3), r.forma_pago_ant_1 || '', montoSeguro(r.monto_ant_1),
-                        r.forma_pago_ant_2 || '', montoSeguro(r.monto_ant_2), r.forma_pago_ant_3 || '',
-                        montoSeguro(r.monto_ant_3), r.descripcion_nota || '', r.responsable || '',
-                        r.centro_distribucion || ''
-                    ];
-                }
-                return [
-                    fechaFinal, r.usuario_mostrador || '', r.num_venta || '', r.forma_pago_1 || '',
-                    montoSeguro(r.monto_1), r.forma_pago_2 || '', montoSeguro(r.monto_2),
-                    r.forma_pago_3 || '', montoSeguro(r.monto_3), montoSeguro(r.total),
-                    r.observaciones || '', r.responsable || '', r.centro_distribucion || ''
-                ];
-            });
-
-            const hojaData = [[], [], headers, ...filasFormateadas];
-            const ws = XLSX.utils.aoa_to_sheet(hojaData);
+            const ws = XLSX.utils.json_to_sheet(filas);
             const wb = XLSX.utils.book_new();
-            const nombreHoja = tabla === 'cenis_cancelaciones'
-                ? 'Cancelaciones'
-                : (tabla === 'cenis_cambios_pago' ? 'CambiosPago' : 'VentasDiarias');
-            XLSX.utils.book_append_sheet(wb, ws, nombreHoja);
-
-            const sufijoFecha = (fIni || fFin) ? `${fIni || 'inicio'}_a_${fFin || 'fin'}` : 'general';
-            const nombreArchivo = `CENIS_${nombreHoja}_${sufijoFecha}.xlsx`;
-            XLSX.writeFile(wb, nombreArchivo);
-
-            estadoEl.className = 'text-xs font-semibold text-emerald-700';
-            estadoEl.innerText = `Exportados ${filas.length} registros a ${nombreArchivo} ✓`;
+            XLSX.utils.book_append_sheet(wb, ws, 'Datos');
+            XLSX.writeFile(wb, `CENIS_${tabla}_${Date.now()}.xlsx`);
+            estadoEl.innerText = `Exportados ${filas.length} registros ✓`;
         }
     </script>
 </body>
