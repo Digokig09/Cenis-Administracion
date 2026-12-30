@@ -1,366 +1,312 @@
-// config.js
+// config.js - Configuración centralizada del sistema CENIS - Ismerely
 const SUPABASE_URL = 'https://tcfltbzyuliqwsjyfayu.supabase.co';
 const SUPABASE_ANON_KEY = 'sb_publishable_Wzlad96_bkK7e1ahMx-2UA_iAOdrqFg';
-const supabaseClient = supabase.createClient(SUPABASE_URL, SUPABASE_ANON_KEY);
 
-// Administradores principales (Diego y Alejandrina)
-const ADMIN_EMAILS = [
-    'alemezaza9@gmail.com',
-    'diego15albert@gmail.com'
-];
+const supabaseClient = window.supabase.createClient(SUPABASE_URL, SUPABASE_ANON_KEY);
 
-// Roles disponibles en el sistema CENIS
+const EMAILJS_CONFIG = {
+    enabled: true,
+    useSupabaseFunction: true,
+    supabaseEmailFunction: 'enviar-correo-cenis',
+    publicKey: 'K7a61G2R32H5Z27v8',
+    destinatarioDefault: 'sistemas@ismerely.com',
+    plantillas: {
+        ejecutivo: {
+            serviceId: 'service_cenis_ismerely',
+            templateId: 'template_ejecutivo_cenis',
+            asuntoDefault: 'REPORTE EJECUTIVO DE OPERACIONES - CENIS'
+        },
+        avisos: {
+            serviceId: 'service_cenis_ismerely',
+            templateId: 'template_avisos_cenis',
+            asuntoDefault: 'AVISO DE INCIDENCIAS (≥ 5) - CENIS'
+        },
+        vale_general: {
+            serviceId: 'service_cenis_ismerely',
+            templateId: 'template_vale_embajador',
+            asuntoDefault: 'NOTIFICACIÓN DE VALE DISPONIBLE - ISMERELY'
+        },
+        vale_experiencia: {
+            serviceId: 'service_cenis_ismerely',
+            templateId: 'template_vale_experiencia',
+            asuntoDefault: 'NOTIFICACIÓN DE VALE · EXPERIENCIA ISMERELY'
+        }
+    }
+};
+
+function obtenerConfigPlantillaEmail(tipo = 'ejecutivo') {
+    return EMAILJS_CONFIG.plantillas[tipo] || EMAILJS_CONFIG.plantillas.ejecutivo;
+}
+
 const ROLES_CENIS = {
     ADMINISTRADOR: 'administrador',
     COORDINADOR: 'coordinador',
-    VALES_CALL_CENTER_EXP: 'vales_call_center_exp',
+    VALES_VALIDACION: 'vales_call_center_exp',
     VALES_CALL_CENTER: 'vales_call_center',
     VALES_EXPERIENCIA: 'vales_experiencia'
 };
 
+const EQUIPOS_VALES = {
+    VALIDACION: 'Validación (Call Center y Experiencia)',
+    CALL_CENTER: 'Call Center',
+    EXPERIENCIA: 'Experiencia'
+};
+
 const AREAS_VALES_POR_ROL = {
-    vales_call_center_exp: 'Call Center y Experiencia',
-    vales_call_center: 'Call Center',
-    vales_experiencia: 'Experiencia'
+    [ROLES_CENIS.VALES_VALIDACION]: EQUIPOS_VALES.VALIDACION,
+    [ROLES_CENIS.VALES_CALL_CENTER]: EQUIPOS_VALES.CALL_CENTER,
+    [ROLES_CENIS.VALES_EXPERIENCIA]: EQUIPOS_VALES.EXPERIENCIA
 };
 
-// Configuración modular de correo (EmailJS directo con plantilla dinámica)
-const EMAILJS_CONFIG = {
-    enabled: true,
-    useSupabaseFunction: false,
-    supabaseEmailFunction: 'enviar-correo-cenis',
-    publicKey: '7BSKiAQOV0FrxPBfn',
-    serviceId: 'service_l29yb7z',
-    remitenteTrabajo: '',
-    destinatarioDefault: 'diego15albert@gmail.com',
-
-    plantillas: {
-        ejecutivo: {
-            serviceId: 'service_l29yb7z',
-            templateId: 'template_11c56w9',
-            asuntoDefault: 'ISMERELY · Reporte Ejecutivo CENIS (Cancelaciones, Cambios y Ventas)',
-            destinatariosDefault: ['diego15albert@gmail.com']
-        },
-        avisos: {
-            serviceId: 'service_l29yb7z',
-            templateId: 'template_11c56w9',
-            asuntoDefault: 'Aviso CENIS - Cancelaciones y Cambios (≥ 5 incidencias)',
-            destinatariosDefault: ['diego15albert@gmail.com']
-        },
-        vales_call_center_exp: {
-            serviceId: 'service_l29yb7z',
-            templateId: 'template_11c56w9',
-            asuntoDefault: 'ISMERELY · Confirmación de Vale · Call Center y Experiencia',
-            destinatariosDefault: []
-        },
-        vales_call_center: {
-            serviceId: 'service_l29yb7z',
-            templateId: 'template_11c56w9',
-            asuntoDefault: 'ISMERELY · Confirmación de Vale · Call Center',
-            destinatariosDefault: []
-        },
-        vales_experiencia: {
-            serviceId: 'service_l29yb7z',
-            templateId: 'template_11c56w9',
-            asuntoDefault: 'ISMERELY · Confirmación de Vale · Experiencia',
-            destinatariosDefault: []
-        }
-    }
-};
+function normalizarAreaVale(raw) {
+    const s = String(raw || '').trim().toLowerCase();
+    if (s.includes('validaci') || (s.includes('call') && s.includes('exp'))) return EQUIPOS_VALES.VALIDACION;
+    if (s.includes('experiencia')) return EQUIPOS_VALES.EXPERIENCIA;
+    if (s.includes('call')) return EQUIPOS_VALES.CALL_CENTER;
+    return EQUIPOS_VALES.VALIDACION;
+}
 
 function obtenerPlantillaValePorArea(area) {
-    const limpio = String(area || '').trim().toLowerCase();
-    if (limpio === 'call center') return 'vales_call_center';
-    if (limpio === 'experiencia') return 'vales_experiencia';
-    return 'vales_call_center_exp';
-}
-
-function obtenerConfigPlantillaEmail(tipo = 'ejecutivo') {
-    const alias = tipo === 'reportes' ? 'ejecutivo' : (tipo === 'vales' ? 'vales_call_center_exp' : tipo);
-    const base = {
-        serviceId: EMAILJS_CONFIG.serviceId,
-        templateId: EMAILJS_CONFIG.plantillas?.ejecutivo?.templateId || 'template_11c56w9',
-        asuntoDefault: 'ISMERELY · CENIS',
-        destinatariosDefault: EMAILJS_CONFIG.destinatarioDefault ? [EMAILJS_CONFIG.destinatarioDefault] : []
-    };
-    const esp = (EMAILJS_CONFIG.plantillas && EMAILJS_CONFIG.plantillas[alias]) || {};
-    return {
-        serviceId: esp.serviceId || base.serviceId,
-        templateId: esp.templateId || base.templateId,
-        asuntoDefault: esp.asuntoDefault || base.asuntoDefault,
-        destinatariosDefault: Array.isArray(esp.destinatariosDefault) && esp.destinatariosDefault.length
-            ? esp.destinatariosDefault
-            : base.destinatariosDefault
-    };
-}
-
-const FORMAS_PAGO_BASE = [
-    "EFECTIVO",
-    "TRANSFERENCIA",
-    "DEPOSITO",
-    "VALES",
-    "VALES (NUEVA MODALIDAD - POR CONFIRMAR)",
-    "ZELLE",
-    "SQUARE",
-    "STRIPE",
-    "OPENPAY",
-    "SIN P. REGISTRADOS",
-    "TERMINAL BBVA",
-    "TERMINAL BANREGIO"
-];
-
-function obtenerFormasPagoGlobales() {
-    try {
-        const raw = localStorage.getItem('cenis_formas_pago_config');
-        if (raw) {
-            const parsed = JSON.parse(raw);
-            if (Array.isArray(parsed) && parsed.length > 0) {
-                return parsed.map(x => String(x).trim().toUpperCase()).filter(Boolean);
-            }
-        }
-    } catch (_) { /* ignorar */ }
-    return [...FORMAS_PAGO_BASE];
-}
-
-function guardarFormasPagoGlobales(lista) {
-    const limpias = Array.from(new Set(
-        (lista || []).map(x => String(x || '').trim().toUpperCase()).filter(Boolean)
-    ));
-    localStorage.setItem('cenis_formas_pago_config', JSON.stringify(limpias));
-    CATALOGOS.formasPagoDefault = limpias.length ? limpias : [...FORMAS_PAGO_BASE];
-    return CATALOGOS.formasPagoDefault;
-}
-
-const CATALOGOS = {
-    formasPagoDefault: obtenerFormasPagoGlobales(),
-    almacenes: {
-        Nacional: [
-            { nombre: "100- CORPORATIVO", pais: "México", limiteCancelaciones: 0, formasPago: null },
-            { nombre: "101- IRAPUATO", pais: "México", limiteCancelaciones: 30, formasPago: null },
-            { nombre: "103- IZTAPALAPA", pais: "México", limiteCancelaciones: 30, formasPago: null },
-            { nombre: "105- VISTA NORTE", pais: "México", limiteCancelaciones: 30, formasPago: null },
-            { nombre: "106- NEZAHUALCOYOTL", pais: "México", limiteCancelaciones: 30, formasPago: null },
-            { nombre: "107- PUEBLA", pais: "México", limiteCancelaciones: 30, formasPago: null },
-            { nombre: "108- OAXACA", pais: "México", limiteCancelaciones: 30, formasPago: null },
-            { nombre: "109- SAN MARTIN", pais: "México", limiteCancelaciones: 30, formasPago: null },
-            { nombre: "110- TEHUACÁN", pais: "México", limiteCancelaciones: 30, formasPago: null },
-            { nombre: "111- CUERNAVACA", pais: "México", limiteCancelaciones: 30, formasPago: null },
-            { nombre: "112- COATZACOALCOS", pais: "México", limiteCancelaciones: 30, formasPago: null },
-            { nombre: "113- MONTERREY", pais: "México", limiteCancelaciones: 30, formasPago: null },
-            { nombre: "114- VERACRUZ", pais: "México", limiteCancelaciones: 30, formasPago: null }
-        ],
-        Extranjero: [
-            { nombre: "700 Central usa", pais: "Estados Unidos", limiteCancelaciones: 25, formasPago: ["TRANSFERENCIA", "STRIPE", "OPENPAY", "SIN P. REGISTRADOS"] },
-            { nombre: "701 callcenter usa", pais: "Estados Unidos", limiteCancelaciones: 25, formasPago: ["TRANSFERENCIA", "STRIPE", "OPENPAY", "SIN P. REGISTRADOS"] },
-            { nombre: "702 lbc(Ismerely bussines center)", pais: "Estados Unidos", limiteCancelaciones: 25, formasPago: ["EFECTIVO", "TRANSFERENCIA", "STRIPE", "TERMINAL BBVA", "SIN P. REGISTRADOS"] }
-        ]
-    },
-    motivosCancelacion: [
-        "ERROR DE ALMACEN", "ERROR DE PRODUCTO MOSTRADOR", "ERROR DE PRODUCTO EMBAJADOR",
-        "ERROR DE ID MOSTRADOR", "FONDOS INSUFICIENTES", "VALE ERRONEO", "DOBLE IMPACTO",
-        "BOTÓ REGALOS", "PRODUTO DEFECTUOSO", "BONO CADUCADO", "ERROR DE PERIODO",
-        "FALTA DE PRODUCTO", "PAGO DE VALE NO REFLEJADO", "ERROR DE SISTEMA",
-        "NOTAS DE PRUEBA", "PRODUCTO NO AUTORIZADO", "VALE SIN SALDO", "VALE VENCIDO",
-        "NO EXISTE BONO", "INVESTIGACIÓN EXPERIENCIA"
-    ],
-    responsables: [
-        "EVELYN PÉREZ", "ALEJANDRINA MEZA", "CRISTINA URBINA"
-    ]
-};
-
-(function cargarOverridesLocales() {
-    try {
-        CATALOGOS.formasPagoDefault = obtenerFormasPagoGlobales();
-        const saved = JSON.parse(localStorage.getItem('cenis_almacenes_config') || '{}');
-        ['Nacional', 'Extranjero'].forEach(tipo => {
-            (CATALOGOS.almacenes[tipo] || []).forEach(alm => {
-                if (saved[alm.nombre]) {
-                    if (typeof saved[alm.nombre].limiteCancelaciones === 'number') {
-                        alm.limiteCancelaciones = saved[alm.nombre].limiteCancelaciones;
-                    }
-                    if (Array.isArray(saved[alm.nombre].formasPago) && saved[alm.nombre].formasPago.length > 0) {
-                        alm.formasPago = saved[alm.nombre].formasPago;
-                    }
-                }
-            });
-        });
-    } catch (e) { /* ignorar */ }
-})();
-
-// =========================================================
-// PERFILES, ROLES Y AUTORIZACIÓN DE USUARIOS
-// =========================================================
-const KEY_PERFILES_LOCAL = 'cenis_perfiles_usuarios_cache';
-
-function leerCachePerfilesLocal() {
-    try {
-        const raw = JSON.parse(localStorage.getItem(KEY_PERFILES_LOCAL) || '[]');
-        return Array.isArray(raw) ? raw : [];
-    } catch (_) {
-        return [];
-    }
-}
-
-function guardarCachePerfilesLocal(lista) {
-    localStorage.setItem(KEY_PERFILES_LOCAL, JSON.stringify(lista || []));
-}
-
-async function listarPerfilesUsuarios() {
-    let perfilesBD = [];
-    try {
-        const { data, error } = await supabaseClient
-            .from('cenis_perfiles_usuarios')
-            .select('*')
-            .order('email', { ascending: true });
-        if (!error && Array.isArray(data)) {
-            perfilesBD = data;
-            guardarCachePerfilesLocal(data);
-        }
-    } catch (_) { /* usar caché */ }
-
-    const cache = leerCachePerfilesLocal();
-    const mapa = new Map();
-    [...cache, ...perfilesBD].forEach(p => {
-        if (p && p.email) {
-            mapa.set(p.email.trim().toLowerCase(), {
-                email: p.email.trim().toLowerCase(),
-                rol: p.rol || ROLES_CENIS.COORDINADOR,
-                autorizado: p.autorizado !== false,
-                nombre: p.nombre || ''
-            });
-        }
-    });
-
-    ADMIN_EMAILS.forEach(adm => {
-        const k = adm.trim().toLowerCase();
-        if (!mapa.has(k)) {
-            mapa.set(k, {
-                email: k,
-                rol: ROLES_CENIS.ADMINISTRADOR,
-                autorizado: true,
-                nombre: 'Administrador'
-            });
-        }
-    });
-
-    return Array.from(mapa.values());
-}
-
-async function upsertPerfilUsuario({ email, rol, autorizado = true, nombre = '' }) {
-    const emailNorm = String(email || '').trim().toLowerCase();
-    const registro = {
-        email: emailNorm,
-        rol: rol || ROLES_CENIS.COORDINADOR,
-        autorizado: Boolean(autorizado),
-        nombre: String(nombre || '').trim(),
-        actualizado_en: new Date().toISOString()
-    };
-
-    const cache = leerCachePerfilesLocal().filter(x => x.email.toLowerCase() !== emailNorm);
-    cache.unshift(registro);
-    guardarCachePerfilesLocal(cache);
-
-    try {
-        const { error } = await supabaseClient
-            .from('cenis_perfiles_usuarios')
-            .upsert(registro, { onConflict: 'email' });
-        if (error) {
-            return { ok: true, warning: error.message, perfil: registro };
-        }
-    } catch (e) {
-        return { ok: true, warning: e.message, perfil: registro };
-    }
-    return { ok: true, perfil: registro };
-}
-
-async function obtenerEstadoAccesoUsuario(email) {
-    const emailNorm = String(email || '').trim().toLowerCase();
-    if (!emailNorm) {
-        return { permitido: false, rol: null, autorizado: false, motivo: 'Sin correo de sesión.' };
-    }
-
-    if (ADMIN_EMAILS.map(e => e.trim().toLowerCase()).includes(emailNorm)) {
-        return {
-            permitido: true,
-            email: emailNorm,
-            rol: ROLES_CENIS.ADMINISTRADOR,
-            autorizado: true
-        };
-    }
-
-    let perfil = null;
-    try {
-        const { data, error } = await supabaseClient
-            .from('cenis_perfiles_usuarios')
-            .select('*')
-            .eq('email', emailNorm)
-            .maybeSingle();
-        if (!error && data) {
-            perfil = data;
-        }
-    } catch (_) { /* fallback caché */ }
-
-    if (!perfil) {
-        perfil = leerCachePerfilesLocal().find(x => x.email.toLowerCase() === emailNorm) || null;
-    }
-
-    if (!perfil) {
-        return {
-            permitido: false,
-            email: emailNorm,
-            rol: null,
-            autorizado: false,
-            motivo: 'Tu cuenta aún no tiene un rol asignado ni está autorizada en CENIS.'
-        };
-    }
-
-    if (perfil.autorizado === false) {
-        return {
-            permitido: false,
-            email: emailNorm,
-            rol: perfil.rol,
-            autorizado: false,
-            motivo: 'Tu acceso ha sido desactivado/no autorizado por Administración.'
-        };
-    }
-
-    return {
-        permitido: true,
-        email: emailNorm,
-        rol: perfil.rol || ROLES_CENIS.COORDINADOR,
-        autorizado: true
-    };
+    const norm = normalizarAreaVale(area);
+    return norm === EQUIPOS_VALES.EXPERIENCIA ? 'vale_experiencia' : 'vale_general';
 }
 
 function puedeAccederPagina(rol, pagina) {
     if (!rol) return false;
     if (rol === ROLES_CENIS.ADMINISTRADOR) return true;
     if (pagina === 'admin') return false;
-    if (rol === ROLES_CENIS.COORDINADOR) {
-        return pagina === 'operativa' || pagina === 'vales' || pagina === 'visualizacion';
-    }
-    if (rol.startsWith('vales_')) {
-        return pagina === 'vales';
+    if (pagina === 'entrada') return rol === ROLES_CENIS.COORDINADOR;
+    if (pagina === 'vales') {
+        return [
+            ROLES_CENIS.COORDINADOR,
+            ROLES_CENIS.VALES_VALIDACION,
+            ROLES_CENIS.VALES_CALL_CENTER,
+            ROLES_CENIS.VALES_EXPERIENCIA
+        ].includes(rol);
     }
     return false;
 }
 
-// =========================================================
-// CONVERSIÓN AUTOMÁTICA DE TODOS LOS <select> AL ESTILO ISMERELY
-// =========================================================
-function estilizarSelectsIsmerely(root = document) {
-    root.querySelectorAll('select').forEach(selectEl => {
-        if (selectEl.dataset.ismerelyEnhanced === '1') {
-            if (selectEl._syncUI) selectEl._syncUI();
-            return;
+const USUARIOS_BASE_PERFILES = [
+    { email: 'alemezaza9@gmail.com', rol: ROLES_CENIS.ADMINISTRADOR, autorizado: true },
+    { email: 'sistemas@ismerely.com', rol: ROLES_CENIS.ADMINISTRADOR, autorizado: true },
+    { email: 'coordinacion@ismerely.com', rol: ROLES_CENIS.COORDINADOR, autorizado: true },
+    { email: 'validacion.vales@ismerely.com', rol: ROLES_CENIS.VALES_VALIDACION, autorizado: true },
+    { email: 'callcenter.vales@ismerely.com', rol: ROLES_CENIS.VALES_CALL_CENTER, autorizado: true },
+    { email: 'experiencia.vales@ismerely.com', rol: ROLES_CENIS.VALES_EXPERIENCIA, autorizado: true }
+];
+
+async function listarPerfilesUsuarios() {
+    const local = JSON.parse(localStorage.getItem('cenis_perfiles_usuarios') || '[]');
+    let remotos = [];
+    try {
+        const { data } = await supabaseClient.from('cenis_usuarios').select('*');
+        if (Array.isArray(data)) remotos = data;
+    } catch (_) { /* Fallback local */ }
+
+    const mapa = new Map();
+    [...local, ...remotos].forEach(u => {
+        if (!u || !u.email) return;
+        const email = String(u.email).trim().toLowerCase();
+        mapa.set(email, {
+            email,
+            rol: u.rol || ROLES_CENIS.COORDINADOR,
+            autorizado: u.autorizado !== false
+        });
+    });
+    USUARIOS_BASE_PERFILES.forEach(u => {
+        const email = String(u.email).trim().toLowerCase();
+        const prev = mapa.get(email);
+        mapa.set(email, {
+            email,
+            rol: u.rol === ROLES_CENIS.ADMINISTRADOR ? ROLES_CENIS.ADMINISTRADOR : (prev?.rol || u.rol),
+            autorizado: prev ? prev.autorizado : (u.autorizado !== false)
+        });
+    });
+    return Array.from(mapa.values());
+}
+
+async function upsertPerfilUsuario({ email, rol, autorizado = true }) {
+    const cleanEmail = String(email || '').trim().toLowerCase();
+    if (!cleanEmail) return;
+    const local = JSON.parse(localStorage.getItem('cenis_perfiles_usuarios') || '[]').filter(u => u.email !== cleanEmail);
+    local.push({ email: cleanEmail, rol, autorizado: Boolean(autorizado) });
+    localStorage.setItem('cenis_perfiles_usuarios', JSON.stringify(local));
+
+    try {
+        await supabaseClient.from('cenis_usuarios').upsert([{
+            email: cleanEmail,
+            rol,
+            autorizado: Boolean(autorizado),
+            actualizado_en: new Date().toISOString()
+        }], { onConflict: 'email' });
+    } catch (_) { /* Guardado local activo */ }
+}
+
+async function obtenerEstadoAccesoUsuario(email) {
+    const cleanEmail = String(email || '').trim().toLowerCase();
+    if (!cleanEmail) return { permitido: false, motivo: 'Correo inválido.' };
+    const perfiles = await listarPerfilesUsuarios();
+    const encontrado = perfiles.find(u => u.email === cleanEmail);
+    if (!encontrado) {
+        return {
+            permitido: false,
+            motivo: 'Tu usuario no está dado de alta en la lista de acceso de CENIS.'
+        };
+    }
+    if (!encontrado.autorizado) {
+        return {
+            permitido: false,
+            motivo: 'Tu acceso ha sido revocado por el Administrador.'
+        };
+    }
+    return {
+        permitido: true,
+        email: cleanEmail,
+        rol: encontrado.rol
+    };
+}
+
+async function obtenerSiguienteFolioSistemaVale() {
+    try {
+        const { data } = await supabaseClient
+            .from('cenis_vales')
+            .select('folio_sistema')
+            .not('folio_sistema', 'is', null)
+            .order('folio_sistema', { ascending: false })
+            .limit(1);
+        const ultimo = Number(data?.[0]?.folio_sistema);
+        return Number.isFinite(ultimo) && ultimo >= 1 ? Math.floor(ultimo) + 1 : 1;
+    } catch (_) {
+        return 1;
+    }
+}
+
+function construirCuerpoConfirmacionValeEmbajador(v) {
+    const montoTxt = `$${(Number(v.monto) || 0).toFixed(2)} MXN`;
+    const refTxt = v.folio_sistema ? ` (Folio Sistema #${v.folio_sistema})` : '';
+    return [
+        'Estimado/a cliente,',
+        '',
+        `Le escribo para notificarle que su vale${refTxt}, generado por un valor de ${montoTxt} ya se encuentra disponible. Por razones de seguridad, no es posible enviarlo por este medio.`,
+        '',
+        'Sin embargo, ya puede visualizarlo en su oficina virtual (Netzen), específicamente en el apartado de estatus de bonificaciones, y utilizarlo para sus ventas.',
+        '',
+        'Si tiene alguna duda sobre la ubicación del vale, puede comunicarse al área de Atención al Cliente a través de WhatsApp al +52 462 253 0258.',
+        '',
+        'Lamentamos los inconvenientes que esto pueda ocasionar. Valoramos mucho su preferencia y seguimos trabajando para ofrecerle la mejor experiencia con Ismerely.',
+        '',
+        'Le deseo un excelente día.',
+        '',
+        'Atentamente,',
+        'ADMINISTRADOR ISMERELY'
+    ].join('\n');
+}
+
+const CATALOGOS = {
+    formasPagoDefault: [
+        'EFECTIVO',
+        'TARJETA DEBITO / CREDITO',
+        'TRANSFERENCIA BANCARIA',
+        'DEPOSITO EN VENTANILLA',
+        'VALE / SALDO A FAVOR',
+        'PAYPAL / ENLACE DE PAGO'
+    ],
+    responsables: [
+        'DANA AGUILERA',
+        'FERNANDA LOPEZ',
+        'CARLOS MENDOZA',
+        'ADMINISTRACION CENIS'
+    ],
+    motivosCancelacion: [
+        'ERROR DE CAPTURA EN FORMA DE PAGO',
+        'DUPLICIDAD DE PEDIDO',
+        'CAMBIO DE PRODUCTOS POR EL EMBAJADOR',
+        'ERROR DE SISTEMA / TIMBRADO',
+        'CANCELACION SOLICITADA POR EL EMBAJADOR'
+    ],
+    almacenes: {
+        Nacional: [
+            { nombre: '100- CORPORATIVO', pais: 'México', limiteCancelaciones: 0, formasPago: null },
+            { nombre: '101- IRAPUATO', pais: 'México', limiteCancelaciones: 30, formasPago: null },
+            { nombre: '103- IZTAPALAPA', pais: 'México', limiteCancelaciones: 30, formasPago: null },
+            { nombre: '105- VISTA NORTE', pais: 'México', limiteCancelaciones: 30, formasPago: null },
+            { nombre: '106- NEZAHUALCOYOTL', pais: 'México', limiteCancelaciones: 30, formasPago: null },
+            { nombre: '107- PUEBLA', pais: 'México', limiteCancelaciones: 30, formasPago: null },
+            { nombre: '108- OAXACA', pais: 'México', limiteCancelaciones: 30, formasPago: null },
+            { nombre: '109- SAN MARTIN', pais: 'México', limiteCancelaciones: 30, formasPago: null },
+            { nombre: '110- TEHUACÁN', pais: 'México', limiteCancelaciones: 30, formasPago: null },
+            { nombre: '111- CUERNAVACA', pais: 'México', limiteCancelaciones: 30, formasPago: null },
+            { nombre: '112- COATZACOALCOS', pais: 'México', limiteCancelaciones: 30, formasPago: null },
+            { nombre: '113- MONTERREY', pais: 'México', limiteCancelaciones: 30, formasPago: null },
+            { nombre: '114- VERACRUZ', pais: 'México', limiteCancelaciones: 30, formasPago: null }
+        ],
+        Extranjero: [
+            { nombre: '700 Central usa', pais: 'Estados Unidos', limiteCancelaciones: 25, formasPago: ['TRANSFERENCIA', 'STRIPE', 'OPENPAY', 'SIN P. REGISTRADOS'] },
+            { nombre: '701 callcenter usa', pais: 'Estados Unidos', limiteCancelaciones: 25, formasPago: ['TRANSFERENCIA', 'STRIPE', 'OPENPAY', 'SIN P. REGISTRADOS'] },
+            { nombre: '702 lbc(Ismerely bussines center)', pais: 'Estados Unidos', limiteCancelaciones: 25, formasPago: ['EFECTIVO', 'TRANSFERENCIA', 'STRIPE', 'OPENPAY', 'SIN P. REGISTRADOS'] }
+        ]
+    }
+};
+
+(function hidratarCatalogosLocales() {
+    try {
+        const fpSaved = JSON.parse(localStorage.getItem('cenis_formas_pago_globales') || 'null');
+        if (Array.isArray(fpSaved) && fpSaved.length) {
+            CATALOGOS.formasPagoDefault = fpSaved;
         }
-        selectEl.dataset.ismerelyEnhanced = '1';
-        selectEl.classList.add('hidden');
+        const almSaved = JSON.parse(localStorage.getItem('cenis_almacenes_config') || '{}');
+        [...CATALOGOS.almacenes.Nacional, ...CATALOGOS.almacenes.Extranjero].forEach(a => {
+            if (almSaved[a.nombre]) {
+                a.limiteCancelaciones = almSaved[a.nombre].limiteCancelaciones || 0;
+                a.formasPago = almSaved[a.nombre].formasPago?.length ? almSaved[a.nombre].formasPago : null;
+            }
+        });
+    } catch (_) { /* Ignora errores de almacenamiento */ }
+})();
+
+function guardarFormasPagoGlobales(lista) {
+    const unicas = Array.from(new Set(lista.map(x => String(x || '').trim().toUpperCase()).filter(Boolean)));
+    CATALOGOS.formasPagoDefault = unicas;
+    localStorage.setItem('cenis_formas_pago_globales', JSON.stringify(unicas));
+}
+
+function resolverAlmacenCenis(nombreRaw) {
+    const q = String(nombreRaw || '').trim().toUpperCase().replace(/\bCEDIS\b/g, 'CENIS');
+    const todos = [...CATALOGOS.almacenes.Nacional, ...CATALOGOS.almacenes.Extranjero];
+    const exacto = todos.find(a => a.nombre.toUpperCase() === q);
+    if (exacto) return exacto;
+
+    const codigoMatch = q.match(/^(\d{3})\b/);
+    if (codigoMatch) {
+        const porCodigo = todos.find(a => a.nombre.startsWith(codigoMatch[1]));
+        if (porCodigo) return porCodigo;
+    }
+
+    const parcial = todos.find(a => {
+        const sinCodigo = a.nombre.replace(/^\d+\s*-\s*/i, '').toUpperCase();
+        return a.nombre.toUpperCase().includes(q) || q.includes(sinCodigo);
+    });
+    if (parcial) return parcial;
+
+    let paisDetectado = 'México';
+    if (q.includes('USA') || q.includes('700') || q.includes('701') || q.includes('702') || q.includes('LBC')) paisDetectado = 'Estados Unidos';
+
+    return { nombre: q || '101- IRAPUATO', pais: paisDetectado, limiteCancelaciones: 0, formasPago: null };
+}
+
+function obtenerPaisPorAlmacen(nombreAlmacen) {
+    return resolverAlmacenCenis(nombreAlmacen).pais || 'México';
+}
+
+function inicializarComponentesIsmerely(root = document) {
+    const selects = root.querySelectorAll('select:not([data-ismerely-init])');
+    selects.forEach(selectEl => {
+        selectEl.dataset.ismerelyInit = '1';
+        selectEl.classList.add('ismerely-native-select-hidden');
 
         const wrapper = document.createElement('div');
         wrapper.className = 'ismerely-select-wrapper';
-        selectEl.parentNode.insertBefore(wrapper, selectEl);
-        wrapper.appendChild(selectEl);
 
         const trigger = document.createElement('button');
         trigger.type = 'button';
@@ -369,24 +315,36 @@ function estilizarSelectsIsmerely(root = document) {
         const labelSpan = document.createElement('span');
         labelSpan.className = 'truncate';
         const arrowSpan = document.createElement('span');
-        arrowSpan.className = 'ismerely-select-arrow';
         arrowSpan.textContent = '▾';
+        arrowSpan.style.color = '#e6007e';
+        arrowSpan.style.fontWeight = '900';
+        trigger.append(labelSpan, arrowSpan);
 
-        trigger.appendChild(labelSpan);
-        trigger.appendChild(arrowSpan);
+        selectEl.parentNode.insertBefore(wrapper, selectEl);
+        wrapper.appendChild(selectEl);
+        wrapper.appendChild(trigger);
 
         const menu = document.createElement('div');
         menu.className = 'ismerely-select-menu hidden';
+        document.body.appendChild(menu);
 
-        wrapper.appendChild(trigger);
-        wrapper.appendChild(menu);
+        const posicionarMenu = () => {
+            const rect = trigger.getBoundingClientRect();
+            const menuHeight = menu.offsetHeight || 200;
+            let top = rect.bottom + 4;
+            if (top + menuHeight > window.innerHeight - 10) {
+                top = Math.max(10, rect.top - menuHeight - 4);
+            }
+            menu.style.top = `${Math.round(top)}px`;
+            menu.style.left = `${Math.round(rect.left)}px`;
+            menu.style.width = `${Math.max(Math.round(rect.width), 190)}px`;
+        };
 
         const syncUI = () => {
             trigger.disabled = selectEl.disabled;
             trigger.classList.toggle('is-disabled', selectEl.disabled);
             const selectedOpt = selectEl.options[selectEl.selectedIndex];
             labelSpan.textContent = selectedOpt ? selectedOpt.textContent : 'Selecciona...';
-
             menu.innerHTML = '';
             Array.from(selectEl.options).forEach((opt, idx) => {
                 const item = document.createElement('button');
@@ -407,13 +365,8 @@ function estilizarSelectsIsmerely(root = document) {
         };
 
         selectEl._syncUI = syncUI;
-
         const observer = new MutationObserver(syncUI);
-        observer.observe(selectEl, {
-            childList: true,
-            attributes: true,
-            attributeFilter: ['disabled']
-        });
+        observer.observe(selectEl, { childList: true, attributes: true, attributeFilter: ['disabled'] });
 
         trigger.addEventListener('click', (e) => {
             e.stopPropagation();
@@ -425,12 +378,18 @@ function estilizarSelectsIsmerely(root = document) {
                 syncUI();
                 menu.classList.remove('hidden');
                 trigger.classList.add('is-open');
+                posicionarMenu();
             }
         });
-
         syncUI();
     });
 }
+
+window.addEventListener('scroll', (e) => {
+    if (e.target && e.target.classList && e.target.classList.contains('ismerely-select-menu')) return;
+    document.querySelectorAll('.ismerely-select-menu').forEach(m => m.classList.add('hidden'));
+    document.querySelectorAll('.ismerely-select-trigger').forEach(t => t.classList.remove('is-open'));
+}, true);
 
 document.addEventListener('click', () => {
     document.querySelectorAll('.ismerely-select-menu').forEach(m => m.classList.add('hidden'));
@@ -438,231 +397,146 @@ document.addEventListener('click', () => {
 });
 
 // =========================================================
-// CALENDARIO DESPLEGABLE PERSONALIZADO ESTILO ISMERELY
+// CALENDARIO PERSONALIZADO ISMERELY (input[type="date"])
 // =========================================================
+let calendarioActivoPopover = null;
+let calendarioActivoInput = null;
+
 function cerrarCalendarioIsmerelyActivo() {
-    const st = window._ismerelyCalState;
-    if (st && st.popover) {
-        st.popover.remove();
-        st.popover = null;
-        st.inputActivo = null;
+    if (calendarioActivoPopover) {
+        calendarioActivoPopover.remove();
+        calendarioActivoPopover = null;
     }
+    calendarioActivoInput = null;
 }
 
-function inicializarCalendariosIsmerely(root = document) {
-    const meses = [
-        'enero', 'febrero', 'marzo', 'abril', 'mayo', 'junio',
-        'julio', 'agosto', 'septiembre', 'octubre', 'noviembre', 'diciembre'
-    ];
-    const diasSemana = ['do.', 'lu.', 'ma.', 'mi.', 'ju.', 'vi.', 'sá.'];
-
-    if (!window._ismerelyCalState) {
-        window._ismerelyCalState = {
-            popover: null,
-            inputActivo: null,
-            vistaAno: new Date().getFullYear(),
-            vistaMes: new Date().getMonth()
-        };
-
-        window.addEventListener('scroll', (e) => {
-            const st = window._ismerelyCalState;
-            if (!st || !st.popover) return;
-            if (e.target && st.popover.contains(e.target)) return;
-            cerrarCalendarioIsmerelyActivo();
-        }, true);
-
-        window.addEventListener('resize', () => {
-            const st = window._ismerelyCalState;
-            if (st && st.popover && st.inputActivo) {
-                posicionarPopover(st.inputActivo);
-            }
-        });
-
-        document.addEventListener('click', (e) => {
-            const st = window._ismerelyCalState;
-            if (!st || !st.popover) return;
-            const clicEnPopover = st.popover.contains(e.target);
-            const clicEnInput = st.inputActivo && st.inputActivo.contains(e.target);
-            if (!clicEnPopover && !clicEnInput) {
-                cerrarCalendarioIsmerelyActivo();
-            }
-        });
+function abrirCalendarioIsmerely(inputEl) {
+    if (!inputEl || inputEl.disabled || inputEl.readOnly) return;
+    if (calendarioActivoInput === inputEl && calendarioActivoPopover) {
+        cerrarCalendarioIsmerelyActivo();
+        return;
     }
+    cerrarCalendarioIsmerelyActivo();
 
-    const st = window._ismerelyCalState;
+    const MESES = ['Enero', 'Febrero', 'Marzo', 'Abril', 'Mayo', 'Junio', 'Julio', 'Agosto', 'Septiembre', 'Octubre', 'Noviembre', 'Diciembre'];
+    const DIAS = ['Do', 'Lu', 'Ma', 'Mi', 'Ju', 'Vi', 'Sá'];
 
-    function parseISO(str) {
-        if (!str || !/^\d{4}-\d{2}-\d{2}$/.test(str)) return null;
-        const [y, m, d] = str.split('-').map(Number);
-        return new Date(y, m - 1, d);
-    }
+    const hoy = new Date();
+    const hoyISO = `${hoy.getFullYear()}-${String(hoy.getMonth() + 1).padStart(2, '0')}-${String(hoy.getDate()).padStart(2, '0')}`;
 
-    function toISO(dateObj) {
-        const y = dateObj.getFullYear();
-        const m = String(dateObj.getMonth() + 1).padStart(2, '0');
-        const d = String(dateObj.getDate()).padStart(2, '0');
-        return `${y}-${m}-${d}`;
-    }
+    let selISO = inputEl.value || '';
+    let baseDate = selISO && /^\d{4}-\d{2}-\d{2}$/.test(selISO)
+        ? new Date(Number(selISO.slice(0, 4)), Number(selISO.slice(5, 7)) - 1, 1)
+        : new Date(hoy.getFullYear(), hoy.getMonth(), 1);
 
-    function posicionarPopover(inp) {
-        if (!st.popover || !inp) return;
-        st.popover.style.position = 'fixed';
-        st.popover.style.zIndex = '99999';
+    let viewYear = baseDate.getFullYear();
+    let viewMonth = baseDate.getMonth();
 
-        const rect = inp.getBoundingClientRect();
-        const popRect = st.popover.getBoundingClientRect();
-        const popW = popRect.width || 276;
-        const popH = popRect.height || 310;
-        const margenSuperior = 70;
+    const pop = document.createElement('div');
+    pop.className = 'ismerely-date-popover';
+    pop.addEventListener('click', (e) => e.stopPropagation());
+    document.body.appendChild(pop);
 
+    calendarioActivoPopover = pop;
+    calendarioActivoInput = inputEl;
+
+    const posicionar = () => {
+        const rect = inputEl.getBoundingClientRect();
+        const popH = pop.offsetHeight || 295;
+        const popW = pop.offsetWidth || 275;
         let top = rect.bottom + 6;
-        let left = rect.left;
-
         if (top + popH > window.innerHeight - 10) {
-            top = Math.max(margenSuperior, rect.top - popH - 6);
+            top = Math.max(10, rect.top - popH - 6);
         }
+        let left = rect.left;
         if (left + popW > window.innerWidth - 10) {
             left = Math.max(10, window.innerWidth - popW - 10);
         }
+        pop.style.top = `${Math.round(top)}px`;
+        pop.style.left = `${Math.round(left)}px`;
+    };
 
-        st.popover.style.top = `${Math.round(top)}px`;
-        st.popover.style.left = `${Math.round(left)}px`;
-    }
+    const seleccionarFecha = (iso) => {
+        inputEl.value = iso;
+        inputEl.dispatchEvent(new Event('input', { bubbles: true }));
+        inputEl.dispatchEvent(new Event('change', { bubbles: true }));
+        cerrarCalendarioIsmerelyActivo();
+    };
 
-    function renderPopover() {
-        if (!st.popover || !st.inputActivo) return;
+    const renderMes = () => {
+        const primerDiaSemana = new Date(viewYear, viewMonth, 1).getDay();
+        const diasEnMes = new Date(viewYear, viewMonth + 1, 0).getDate();
+        const diasMesAnterior = new Date(viewYear, viewMonth, 0).getDate();
 
-        const seleccionada = parseISO(st.inputActivo.value);
-        const hoyISO = toISO(new Date());
-
-        const primerDiaMes = new Date(st.vistaAno, st.vistaMes, 1);
-        const inicioGrilla = new Date(st.vistaAno, st.vistaMes, 1 - primerDiaMes.getDay());
-
-        let celdasHtml = '';
-        for (let i = 0; i < 42; i++) {
-            const cellDate = new Date(inicioGrilla.getFullYear(), inicioGrilla.getMonth(), inicioGrilla.getDate() + i);
-            const cellISO = toISO(cellDate);
-            const esOtroMes = cellDate.getMonth() !== st.vistaMes;
-            const esHoy = cellISO === hoyISO;
-            const esSel = seleccionada && cellISO === toISO(seleccionada);
-
-            const clases = ['ismerely-cal-day'];
-            if (esOtroMes) clases.push('is-muted');
-            if (esHoy) clases.push('is-today');
-            if (esSel) clases.push('is-selected');
-
-            celdasHtml += `<button type="button" class="${clases.join(' ')}" data-iso="${cellISO}">${cellDate.getDate()}</button>`;
+        let celdasHTML = '';
+        for (let i = primerDiaSemana - 1; i >= 0; i--) {
+            const d = diasMesAnterior - i;
+            celdasHTML += `<button type="button" class="ismerely-cal-day is-muted" disabled>${d}</button>`;
+        }
+        for (let d = 1; d <= diasEnMes; d++) {
+            const iso = `${viewYear}-${String(viewMonth + 1).padStart(2, '0')}-${String(d).padStart(2, '0')}`;
+            const cls = [
+                'ismerely-cal-day',
+                iso === hoyISO ? 'is-today' : '',
+                iso === selISO ? 'is-selected' : ''
+            ].filter(Boolean).join(' ');
+            celdasHTML += `<button type="button" class="${cls}" data-iso="${iso}">${d}</button>`;
+        }
+        const totalCeldas = primerDiaSemana + diasEnMes;
+        const restantes = (7 - (totalCeldas % 7)) % 7;
+        for (let d = 1; d <= restantes; d++) {
+            celdasHTML += `<button type="button" class="ismerely-cal-day is-muted" disabled>${d}</button>`;
         }
 
-        st.popover.innerHTML = `
+        pop.innerHTML = `
             <div class="ismerely-cal-header">
-                <button type="button" class="ismerely-cal-btn" data-nav="-1">‹</button>
-                <span>${meses[st.vistaMes]} de ${st.vistaAno}</span>
-                <button type="button" class="ismerely-cal-btn" data-nav="1">›</button>
+                <button type="button" class="ismerely-cal-btn" data-nav="-1" title="Mes anterior">‹</button>
+                <span>${MESES[viewMonth]} ${viewYear}</span>
+                <button type="button" class="ismerely-cal-btn" data-nav="1" title="Mes siguiente">›</button>
             </div>
-            <div class="ismerely-cal-weekdays">
-                ${diasSemana.map(d => `<span>${d}</span>`).join('')}
-            </div>
-            <div class="ismerely-cal-days">${celdasHtml}</div>
+            <div class="ismerely-cal-weekdays">${DIAS.map(d => `<span>${d}</span>`).join('')}</div>
+            <div class="ismerely-cal-days">${celdasHTML}</div>
             <div class="ismerely-cal-footer">
-                <button type="button" class="ismerely-cal-action borrar" data-act="borrar">Borrar</button>
-                <button type="button" class="ismerely-cal-action hoy" data-act="hoy">Hoy</button>
+                <button type="button" class="ismerely-cal-action borrar" data-act="clear">Borrar</button>
+                <button type="button" class="ismerely-cal-action hoy" data-act="today">Hoy</button>
             </div>
         `;
 
-        st.popover.querySelectorAll('[data-nav]').forEach(btn => {
-            btn.addEventListener('click', (ev) => {
-                ev.preventDefault();
-                ev.stopPropagation();
-                st.vistaMes += Number(btn.dataset.nav);
-                if (st.vistaMes < 0) {
-                    st.vistaMes = 11;
-                    st.vistaAno -= 1;
-                } else if (st.vistaMes > 11) {
-                    st.vistaMes = 0;
-                    st.vistaAno += 1;
-                }
-                renderPopover();
-                requestAnimationFrame(() => posicionarPopover(st.inputActivo));
-            });
+        pop.querySelector('[data-nav="-1"]').onclick = () => {
+            viewMonth--;
+            if (viewMonth < 0) { viewMonth = 11; viewYear--; }
+            renderMes();
+            posicionar();
+        };
+        pop.querySelector('[data-nav="1"]').onclick = () => {
+            viewMonth++;
+            if (viewMonth > 11) { viewMonth = 0; viewYear++; }
+            renderMes();
+            posicionar();
+        };
+        pop.querySelectorAll('.ismerely-cal-day[data-iso]').forEach(btn => {
+            btn.onclick = () => seleccionarFecha(btn.dataset.iso);
         });
+        pop.querySelector('[data-act="clear"]').onclick = () => seleccionarFecha('');
+        pop.querySelector('[data-act="today"]').onclick = () => seleccionarFecha(hoyISO);
+    };
 
-        st.popover.querySelectorAll('.ismerely-cal-day').forEach(btn => {
-            btn.addEventListener('click', (ev) => {
-                ev.preventDefault();
-                ev.stopPropagation();
-                const targetInp = st.inputActivo;
-                targetInp.value = btn.dataset.iso;
-                targetInp.dispatchEvent(new Event('change', { bubbles: true }));
-                targetInp.dispatchEvent(new Event('input', { bubbles: true }));
-                cerrarCalendarioIsmerelyActivo();
-            });
-        });
+    renderMes();
+    posicionar();
+}
 
-        st.popover.querySelector('[data-act="borrar"]').addEventListener('click', (ev) => {
-            ev.preventDefault();
-            ev.stopPropagation();
-            const targetInp = st.inputActivo;
-            targetInp.value = '';
-            targetInp.dispatchEvent(new Event('change', { bubbles: true }));
-            targetInp.dispatchEvent(new Event('input', { bubbles: true }));
-            cerrarCalendarioIsmerelyActivo();
-        });
-
-        st.popover.querySelector('[data-act="hoy"]').addEventListener('click', (ev) => {
-            ev.preventDefault();
-            ev.stopPropagation();
-            const targetInp = st.inputActivo;
-            targetInp.value = hoyISO;
-            targetInp.dispatchEvent(new Event('change', { bubbles: true }));
-            targetInp.dispatchEvent(new Event('input', { bubbles: true }));
-            cerrarCalendarioIsmerelyActivo();
-        });
-    }
-
-    function abrirParaInput(inp) {
-        if (!inp || inp.disabled || inp.readOnly) return;
-
-        if (st.popover && st.inputActivo === inp) {
-            cerrarCalendarioIsmerelyActivo();
-            return;
-        }
-
-        cerrarCalendarioIsmerelyActivo();
-        st.inputActivo = inp;
-
-        const base = parseISO(inp.value) || new Date();
-        st.vistaAno = base.getFullYear();
-        st.vistaMes = base.getMonth();
-
-        st.popover = document.createElement('div');
-        st.popover.className = 'ismerely-date-popover';
-        st.popover.style.zIndex = '99999';
-        document.body.appendChild(st.popover);
-        renderPopover();
-
-        requestAnimationFrame(() => {
-            posicionarPopover(inp);
-        });
-    }
-
-    root.querySelectorAll('input[type="date"]').forEach(inp => {
-        if (inp.dataset.ismerelyCalBound === '1') return;
-        inp.dataset.ismerelyCalBound = '1';
-
+function inicializarCalendariosIsmerely(root = document) {
+    root.querySelectorAll('input[type="date"]:not([data-ismerely-cal])').forEach(inp => {
+        inp.dataset.ismerelyCal = '1';
         inp.addEventListener('click', (e) => {
-            if (e.button !== undefined && e.button !== 0) return;
-            if (inp.disabled || inp.readOnly) return;
             e.preventDefault();
             e.stopPropagation();
-            inp.blur();
-            abrirParaInput(inp);
-        }, false);
-
+            abrirCalendarioIsmerely(inp);
+        });
         inp.addEventListener('keydown', (e) => {
-            if (e.key === ' ' || e.key === 'Enter' || e.key === 'ArrowDown') {
+            if (e.key === 'Enter' || e.key === ' ') {
                 e.preventDefault();
-                abrirParaInput(inp);
+                abrirCalendarioIsmerely(inp);
             } else if (e.key === 'Escape') {
                 cerrarCalendarioIsmerelyActivo();
             }
@@ -670,56 +544,17 @@ function inicializarCalendariosIsmerely(root = document) {
     });
 }
 
-function inicializarComponentesIsmerely(root = document) {
-    estilizarSelectsIsmerely(root);
-    inicializarCalendariosIsmerely(root);
-}
-
-document.addEventListener('DOMContentLoaded', () => {
-    inicializarComponentesIsmerely(document);
+document.addEventListener('click', (e) => {
+    if (calendarioActivoPopover && !calendarioActivoPopover.contains(e.target) && e.target !== calendarioActivoInput) {
+        cerrarCalendarioIsmerelyActivo();
+    }
 });
 
-function resolverAlmacenCenis(valorRaw) {
-    const raw = String(valorRaw || '').trim();
-    const norm = raw
-        .normalize('NFD')
-        .replace(/[\u0300-\u036f]/g, '')
-        .replace(/[^A-Z0-9\s-]/gi, ' ')
-        .replace(/\s+/g, ' ')
-        .trim()
-        .toUpperCase();
+window.addEventListener('scroll', () => {
+    if (calendarioActivoPopover) cerrarCalendarioIsmerelyActivo();
+}, true);
 
-    const todos = [
-        ...(CATALOGOS.almacenes.Nacional || []).map(a => ({ ...a, tipo_almacen: 'Nacional' })),
-        ...(CATALOGOS.almacenes.Extranjero || []).map(a => ({ ...a, tipo_almacen: 'Extranjero' }))
-    ].filter(a => a.nombre);
-
-    let match = todos.find(a => a.nombre.toUpperCase() === norm);
-
-    if (!match) {
-        const codeMatch = norm.match(/^(700|701|702|100|101|103|105|106|107|108|109|110|111|112|113|114)(?:\b|[-_\s])/);
-        if (codeMatch) {
-            match = todos.find(a => a.nombre.toUpperCase().startsWith(codeMatch[1]));
-        }
-    }
-
-    if (!match && (norm.includes('IRVING') || norm.includes('TEXAS') || norm.includes('LBC') || norm.includes('IBC') || norm.includes('USA'))) {
-        match = todos.find(a => a.nombre.startsWith('702'));
-    }
-
-    if (match) {
-        return {
-            nombre: match.nombre,
-            tipo_almacen: match.tipo_almacen,
-            pais: match.pais,
-            corregido: match.nombre !== raw
-        };
-    }
-
-    return {
-        nombre: raw,
-        tipo_almacen: 'Nacional',
-        pais: 'México',
-        corregido: false
-    };
-}
+window.addEventListener('DOMContentLoaded', () => {
+    inicializarComponentesIsmerely(document);
+    inicializarCalendariosIsmerely(document);
+});
